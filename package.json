@@ -1,0 +1,34 @@
+{
+  "name": "burrow-bnb",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Give a BNB Chain agent a public identity and no public address, over the Nym mixnet.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "burrow": "bin/burrow.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "measure": "node scripts/measure.mjs"
+  },
+  "dependencies": {
+    "@nymproject/mix-fetch": "3.1.2",
+    "@nymproject/mix-tunnel": "0.3.7",
+    "@nymproject/nym-client-wasm": "1.4.1",
+    "fake-indexeddb": "^6.0.0",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4"
+  }
+}

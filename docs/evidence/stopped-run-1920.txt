@@ -1,0 +1,19 @@
+  agent 19:20:29 guard on: only the Nym API and its 563 entry gateways can be reached
+  agent 19:20:29 joining the mixnet
+  agent 19:20:41 new address
+  agent 19:20:41 listening on no port. Ctrl-C stops.
+  agent 19:20:50 answered caller FeMX7XFN 91 bytes 0 ms 
+agent ping (never leaves the mixnet): ok 9.0 s
+  agent 19:21:10 no working Nym exit among 2 (round 1 of 3): no answer in time
+  agent 19:21:52 no working Nym exit among 2 (round 2 of 3): no answer in time
+  agent 19:22:34 no working Nym exit among 2 (round 3 of 3): no answer in time
+  agent 19:23:16 no working Nym exit among 2 (round 1 of 3): no answer in time
+  agent 19:23:17 answered caller FeMX7XFN 204 bytes 137160 ms 
+wallet_status on BSC: eth_call: 4 mixnet attempts failed; nothing was sent in clear 140.9 s
+  agent 19:23:58 no working Nym exit among 2 (round 2 of 3): no answer in time
+  agent 19:24:38 no working Nym exit among 2 (round 3 of 3): no answer in time
+  agent 19:25:20 no working Nym exit among 2 (round 1 of 3): no answer in time
+  agent 19:26:03 no working Nym exit among 2 (round 2 of 3): no answer in time
+19:26:03 answered caller FeMX7XFN 221 bytes 164300 ms 
+tx_status on BSC testnet: eth_getTransactionReceipt: 4 mixnet attempts failed; nothing was sent in clear 166.8 s
+  agent 19:26:44 no working Nym exit among 2 (round 3 of 3): no answer in time

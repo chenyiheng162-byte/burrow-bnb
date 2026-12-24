@@ -1,0 +1,137 @@
+// Opens the page in two separate headless Chrome profiles (muted): one becomes the agent, the
+// other opens its caller link and asks two questions: what the agent knows about it, then a BSC wallet. Records times and what each side saw.
+//   node scripts/web-check.mjs [visits] [out.json]      DEMO=<url> tests a published copy
+// SHOTS=<dir> also saves screenshots; LOCAL_ONLY=1 checks only what needs no mixnet.
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { loadavg, tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
+
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const visits = Number(process.argv[2] ?? 1);
+const out = process.argv[3];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let server;
+let demo = process.env.DEMO;
+if (!demo) {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain' };
+  const files = new Set(readdirSync(new URL('../dist/', import.meta.url)));
+  server = createServer((req, res) => {
+    const name = new URL(req.url, 'http://x').pathname.slice(1) || 'index.html';
+    if (!files.has(name)) { res.statusCode = 404; return res.end(); }
+    res.setHeader('content-type', types[extname(name)]);
+    res.end(readFileSync(new URL(`../dist/${name}`, import.meta.url)));
+  }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  demo = `http://127.0.0.1:${server.address().port}/`;
+}
+
+const tmp = mkdtempSync(join(tmpdir(), 'burrow-web-'));
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--mute-audio', '--disable-gpu', '--no-first-run', '--no-proxy-server', 'about:blank'], { stdio: 'ignore' });
+const gone = once(chrome, 'exit').catch(() => {});
+let wsUrl;
+for (let i = 0; i < 480 && !wsUrl; i++) {
+  await sleep(250);
+  try { const [port, path] = readFileSync(join(tmp, 'DevToolsActivePort'), 'utf8').split('\n'); wsUrl = `ws://127.0.0.1:${port}${path}`; } catch { /* not yet */ }
+}
+if (!wsUrl) { chrome.kill(); throw new Error('headless Chrome did not start'); }
+const ws = new WebSocket(wsUrl);
+await once(ws, 'open');
+let id = 0;
+const pending = new Map();
+ws.onmessage = ({ data }) => { const m = JSON.parse(data); pending.get(m.id)?.(m.error ? { error: m.error } : m.result); pending.delete(m.id); };
+const send = (method, params = {}, sessionId) => new Promise((r) => { pending.set(++id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+
+// A browser context is a separate profile: nothing is shared between agent and caller.
+async function open(url, width = 1280, height = 800) {
+  const { browserContextId } = await send('Target.createBrowserContext');
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+  await send('Page.navigate', { url }, sessionId);
+  const js = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, sessionId))?.result?.value;
+  return {
+    js,
+    async until(expression, ms) { const end = Date.now() + ms; while (Date.now() < end) { const v = await js(expression); if (v) return v; await sleep(300); } return null; },
+    async shot(name) { if (!process.env.SHOTS) return; const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, sessionId); writeFileSync(join(process.env.SHOTS, `${name}.png`), Buffer.from(data, 'base64')); },
+    close: () => send('Target.disposeBrowserContext', { browserContextId }),
+  };
+}
+const ended = (elId) => `(() => { const e = document.getElementById('${elId}'); return ['ok','fail'].includes(e?.dataset.state) ? { state: e.dataset.state, text: e.textContent } : null; })()`;
+const click = (elId) => `document.getElementById('${elId}').click(), true`;
+const LIMIT = 8 * 60_000;
+
+async function local() {
+  const p = await open(demo, 375, 812);
+  const r = {};
+  r.ready = Boolean(await p.until(`document.getElementById('start').disabled === false`, 120_000));
+  await p.shot('phone-first');
+  await p.js(click('bypass'));
+  r.bypass = await p.until(ended('check-status'), 20_000);
+  await p.js(click('replay'));
+  r.replay = await p.until(ended('status'), 20_000);
+  r.overflow = await p.js('document.documentElement.scrollWidth > innerWidth');
+  await sleep(700);
+  await p.shot('phone-replay');
+  await p.close();
+  const d = await open(demo);
+  await d.until(`document.getElementById('start').disabled === false`, 120_000);
+  await d.shot('desktop-first');
+  await d.close();
+  return r;
+}
+
+async function visit() {
+  const r = { at: new Date().toISOString(), load: +loadavg()[0].toFixed(1) };
+  const agent = await open(demo);
+  let caller;
+  try {
+    if (!await agent.until(`document.getElementById('start').disabled === false`, 120_000)) return { ...r, outcome: 'page did not get ready' };
+    let t = Date.now();
+    await agent.js(click('start'));
+    const up = await agent.until(ended('status'), LIMIT);
+    r.agentUpMs = Date.now() - t;
+    if (up?.state !== 'ok') return { ...r, outcome: 'agent did not start', text: up?.text };
+    await agent.shot('desktop-agent');
+    caller = await open(await agent.js(`document.getElementById('link').href`));
+    await caller.until(`document.getElementById('status').dataset.state === 'idle' && document.getElementById('status').textContent.startsWith('Ready') && !document.getElementById('caller-side').hidden`, 120_000);
+    t = Date.now();
+    await caller.js(click('send'));
+    const first = await caller.until(ended('call-status'), LIMIT);
+    r.answerMs = Date.now() - t; // includes the caller joining the mixnet
+    r.first = first?.state === 'ok' ? 'answered' : 'no answer';
+    r.firstText = first?.text;
+    await caller.shot('desktop-caller-first');
+    await caller.js(`(() => { const s = document.getElementById('tool'); s.value = 'wallet'; s.onchange(); document.getElementById('send').click(); return true; })()`);
+    t = Date.now();
+    const got = await caller.until(ended('call-status'), LIMIT);
+    r.chainMs = Date.now() - t;
+    await sleep(700);
+    await caller.shot('desktop-caller');
+    r.outcome = got?.state === 'ok' ? 'answered' : 'no answer';
+    r.text = got?.text;
+    const callerAddress = await caller.js('burrow.state().callerAddress');
+    const seen = await agent.js('JSON.stringify(burrow.state().seenByAgent)');
+    r.agentSaw = JSON.parse(seen ?? '[]');
+    r.callerAddressReachedAgent = Boolean(callerAddress && seen.includes(callerAddress));
+    if (r.outcome !== 'answered') r.agentLog = await agent.js(`document.getElementById('log').textContent`);
+    return r;
+  } finally { await agent.close(); await caller?.close(); }
+}
+
+const results = { demo: process.env.DEMO ?? 'dist/ of this commit', local: await local(), visits: [] };
+console.log(JSON.stringify(results.local));
+if (!process.env.LOCAL_ONLY) for (let i = 0; i < visits; i++) {
+  results.visits.push(await visit());
+  console.log(JSON.stringify(results.visits.at(-1)));
+  if (out) writeFileSync(out, `${JSON.stringify(results, null, 1)}\n`);
+}
+ws.close();
+chrome.kill();
+await gone;
+server?.close();
+rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+const l = results.local;
+process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && !l.overflow ? 0 : 1);

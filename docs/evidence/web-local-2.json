@@ -1,0 +1,106 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. The answer came back after 5.1 s."
+  },
+  "overflow": false
+ },
+ "visits": [
+  {
+   "at": "2026-12-24T19:38:49.110Z",
+   "load": 30.7,
+   "agentUpMs": 8353,
+   "answerMs": 12079,
+   "first": "answered",
+   "firstText": "Answer after 3.8 s: {\"you_are\":\"LKGTBuLarHrsfNDhjQUfig\",\"your_ip\":\"not in the message\",\"your_nym_address\":\"not in the message\",\"bnb_chain_exit\":\"still opening\"} Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 17913,
+   "outcome": "answered",
+   "text": "Answer after 18.1 s: {\"chain\":\"bsc\",\"chainId\":56,\"address\":\"0x000000000000000000000000000000000000dEaD\",\"block\":141274108,\"native\":\"18150243.824285049880020769\",\"tokens\":{\"USDT\":\"315653.11567643798438513\",\"USDC\":\"2058.680293075088474088\"}}",
+   "agentSaw": [
+    {
+     "tag": "LKGTBuLarHrsfNDhjQUfig",
+     "asked": "who_am_i {}"
+    },
+    {
+     "tag": "LKGTBuLarHrsfNDhjQUfig",
+     "asked": "wallet_status {\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T19:39:33.030Z",
+   "load": 32.1,
+   "agentUpMs": 10005,
+   "answerMs": 13740,
+   "first": "answered",
+   "firstText": "Answer after 4.5 s: {\"you_are\":\"Kjfq69atonx4jxScEKxdxn\",\"your_ip\":\"not in the message\",\"your_nym_address\":\"not in the message\",\"bnb_chain_exit\":\"still opening\"} Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 17053,
+   "outcome": "answered",
+   "text": "Answer after 17.4 s: {\"chain\":\"bsc\",\"chainId\":56,\"address\":\"0x000000000000000000000000000000000000dEaD\",\"block\":141274214,\"native\":\"18150243.85608007689554699\",\"tokens\":{\"USDT\":\"315653.11567643798438513\",\"USDC\":\"2058.680293075088474088\"}}",
+   "agentSaw": [
+    {
+     "tag": "Kjfq69atonx4jxScEKxdxn",
+     "asked": "who_am_i {}"
+    },
+    {
+     "tag": "Kjfq69atonx4jxScEKxdxn",
+     "asked": "wallet_status {\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T19:40:20.697Z",
+   "load": 31,
+   "agentUpMs": 9034,
+   "answerMs": 12118,
+   "first": "answered",
+   "firstText": "Answer after 4.1 s: {\"you_are\":\"VB426G3tSuarbdnL9WYphX\",\"your_ip\":\"not in the message\",\"your_nym_address\":\"not in the message\",\"bnb_chain_exit\":\"still opening\"} Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 43027,
+   "outcome": "answered",
+   "text": "Answer after 43.3 s: {\"chain\":\"bsc\",\"chainId\":56,\"address\":\"0x000000000000000000000000000000000000dEaD\",\"block\":141274372,\"native\":\"18150243.874434880744816051\",\"tokens\":{\"USDT\":\"315653.11567643798438513\",\"USDC\":\"2058.680293075088474088\"}}",
+   "agentSaw": [
+    {
+     "tag": "VB426G3tSuarbdnL9WYphX",
+     "asked": "who_am_i {}"
+    },
+    {
+     "tag": "VB426G3tSuarbdnL9WYphX",
+     "asked": "wallet_status {\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T19:41:32.572Z",
+   "load": 45.3,
+   "agentUpMs": 7979,
+   "answerMs": 13389,
+   "first": "answered",
+   "firstText": "Answer after 5.1 s: {\"you_are\":\"82mUrjvPbyEwYAzMzTtkAC\",\"your_ip\":\"not in the message\",\"your_nym_address\":\"not in the message\",\"bnb_chain_exit\":\"still opening\"} Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 133019,
+   "outcome": "no answer",
+   "text": "The agent answered with an error: eth_call: 3 mixnet attempts failed; nothing was sent in clear",
+   "agentSaw": [
+    {
+     "tag": "82mUrjvPbyEwYAzMzTtkAC",
+     "asked": "who_am_i {}"
+    },
+    {
+     "tag": "82mUrjvPbyEwYAzMzTtkAC",
+     "asked": "wallet_status {\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "19:41:35 Ready. Nothing has been sent yet.\n19:41:35 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n19:41:42 Agent is up after 7.5 s. It has a Nym address and no URL. Keep this tab open.\n19:41:42 You can also call it from this tab, as a second Nym client.\n19:41:56 Agent is up. Questions received: 1. Last caller: 82mUrjvPbyEwYAzMzTtkAC (a random tag, not an address).\n19:41:56 agent: answered caller 82mUrjvPbyEwYAzMzTtkAC in 0.0 s\n19:42:02 Agent is up. Questions received: 2. Last caller: 82mUrjvPbyEwYAzMzTtkAC (a random tag, not an address).\n19:42:47 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: timeout (45.0 s)\n19:42:50 agent: a Nym exit did not work: no answer in time\n19:42:50 agent: a Nym exit did not work: no answer in time\n19:43:02 agent: a working exit tunnel is open\n19:43:27 agent: that exit went silent, opening another; the address stays\n19:43:27 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: no reply from the Nym exit (40.2 s)\n19:44:12 agent: eth_call to bsc-dataseed1.defibit.io through a Nym exit: timeout (45.1 s)\n19:44:12 agent: answered caller 82mUrjvPbyEwYAzMzTtkAC in 130.4 s\n"
+  }
+ ]
+}

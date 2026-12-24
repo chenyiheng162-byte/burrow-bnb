@@ -1,0 +1,16 @@
+{
+  "simulated": true,
+  "block": 150396603,
+  "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "wouldBeAgentId": "3442",
+  "gasUsed": 569239,
+  "events": [
+    "Registered"
+  ],
+  "readBack": {
+    "name": "Burrow demo agent",
+    "description": "BNB Chain lookups, reachable only through the Nym mixnet.",
+    "address": "76r43QPKGKFyATw9TxoXm63EsVCVUG6JsAMA2zfyNxft.GLBFhBE4YiwPKiQU1GQa2iq5wha3cp2Jn8tyaDbb66Cm@8vkjdDbRADnYWswoxSKcf2asf7ZJKzUfhFJJDex9xLJr",
+    "otherEndpoints": 0
+  }
+}

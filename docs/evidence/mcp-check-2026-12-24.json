@@ -1,0 +1,59 @@
+{
+ "at": "2026-12-24T19:42:19.739Z",
+ "node": "v26.15.1",
+ "steps": [
+  {
+   "s": 8,
+   "name": "agent address",
+   "value": "nym:7wBiLkGbLUc9maWg8EEbtRX3brBCzLRyoZmoqteWXHei.BTEbNt51jdweF3mWwrUS7cy8SX94kmCq63Xmp1GGvKiv@EAauW1yXKKhmPHupHuKon47EiiGkXsDsAeNMBrCT6Hsg"
+  },
+  {
+   "s": 19,
+   "name": "client connected to",
+   "value": {
+    "name": "plain-server",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "s": 28,
+   "name": "tools",
+   "value": [
+    "whoami"
+   ]
+  },
+  {
+   "s": 36,
+   "name": "whoami",
+   "value": {
+    "connectionFrom": "127.0.0.1",
+    "headers": [
+     "accept",
+     "accept-encoding",
+     "accept-language",
+     "connection",
+     "content-length",
+     "content-type",
+     "host",
+     "sec-fetch-mode",
+     "user-agent"
+    ]
+   }
+  },
+  {
+   "s": 36,
+   "name": "agent killed",
+   "value": true
+  },
+  {
+   "s": 42,
+   "name": "restarted with the same address",
+   "value": true
+  },
+  {
+   "s": 49,
+   "name": "same client session still answered",
+   "value": true
+  }
+ ]
+}

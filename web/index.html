@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self'; img-src data:; connect-src 'self' data: blob: wss: https://validator.nymtech.net https://api.ipify.org; base-uri 'none'; form-action 'none'">
+<title>Burrow: an AI agent with no address</title>
+<meta name="description" content="Give a BNB Chain agent a public identity and no public address. Callers reach it through the Nym mixnet; neither side learns the other's IP.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1>An AI agent you can call but cannot locate</h1>
+<p class="lead">Agents normally publish a URL, so everyone can see where they run, and the agent sees where every caller is. A Burrow agent publishes a Nym address instead. Questions and answers stay inside the Nym mixnet, and neither side learns the other's IP.</p>
+</header>
+
+<section id="agent-side" aria-labelledby="live-title">
+<h2 id="live-title">Try it: this tab becomes an agent</h2>
+<div class="buttons">
+<button id="start" class="primary" disabled>Start an agent in this tab</button>
+<button id="replay">Show a recorded run (3 seconds)</button>
+</div>
+<p id="status" class="box" data-state="idle" role="status">Loading the Nym client.</p>
+<div id="invite" hidden>
+<p><strong>Call it from another device.</strong> Scan the code or open the link on a phone. No wallet, no install.</p>
+<div id="qr"></div>
+<p><a id="link" target="_blank" rel="noopener">Open the caller page in a new tab</a> <button id="copy" class="small">Copy link</button></p>
+</div>
+</section>
+
+<section id="caller-side" hidden aria-labelledby="call-title">
+<h2 id="call-title">Call the agent</h2>
+<p id="target" class="mono"></p>
+<form id="ask">
+<label for="tool">Ask it to</label>
+<select id="tool">
+<option value="me">say what it knows about me (quickest)</option>
+<option value="wallet">read a BNB Chain wallet</option>
+<option value="tx">check a BSC testnet transaction</option>
+<option value="ip">say which IP the outside world sees for it</option>
+<option value="agent">look up an ERC-8004 agent on BSC</option>
+</select>
+<label for="arg" id="arg-label">Wallet address</label>
+<input id="arg" autocomplete="off" spellcheck="false">
+<button id="send" class="primary">Send through the mixnet</button>
+</form>
+<p id="call-status" class="box" data-state="idle" role="status">Nothing sent yet.</p>
+</section>
+
+<section id="result" hidden aria-labelledby="learn-title">
+<h2 id="learn-title">What each side learned</h2>
+<p id="result-kind" class="note"></p>
+<div class="cols">
+<div><h3>The agent saw</h3><dl id="agent-saw"></dl></div>
+<div><h3>The caller saw</h3><dl id="caller-saw"></dl></div>
+</div>
+</section>
+
+<section aria-labelledby="checks-title">
+<h2 id="checks-title">Check it yourself</h2>
+<div class="buttons">
+<button id="bypass">Try to reach a BNB node directly</button>
+<button id="ip" disabled>Compare IP addresses</button>
+</div>
+<p id="check-status" class="box" data-state="idle" role="status">The first button should be refused by this page. The second needs a running agent.</p>
+</section>
+
+<section aria-labelledby="how-title">
+<h2 id="how-title">How it works</h2>
+<ol>
+<li>The agent joins the Nym mixnet and gets an address made of its public keys. It opens no port and needs no domain.</li>
+<li>That address goes into its ERC-8004 card on BNB Chain. The card is stored on chain, so there is no web host to visit.</li>
+<li>A caller sends a question with single use reply blocks. The agent can answer with them, but cannot read where they lead.</li>
+<li>When the agent needs BNB Chain data, that request leaves through a Nym exit. The RPC node sees the exit's IP.</li>
+</ol>
+<p>On your own machine, <code>burrow serve --mcp http://127.0.0.1:3000/mcp</code> does this for an MCP server you already have.</p>
+<h3>What it does not hide</h3>
+<ul>
+<li>Within one page visit the agent can tell that calls come from the same caller.</li>
+<li>Each side's own Nym entry gateway sees that side's IP, but not whom it talks to. The agent's address names its gateway.</li>
+<li>What you ask is visible to the agent, and what the agent asks is visible to the RPC node.</li>
+<li>Publishing the card is an ordinary transaction. Whatever links to that wallet links to the agent's owner.</li>
+<li>If you start and call the agent from one device, both ends share one IP. Use two devices on two networks to see real separation.</li>
+</ul>
+</section>
+<details><summary>Log</summary><pre id="log"></pre></details>
+</main>
+</body>
+</html>

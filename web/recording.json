@@ -1,0 +1,10 @@
+{
+ "at": "2026-12-24 19:27 UTC",
+ "how": "scripts/measure.mjs, two separate processes on one machine",
+ "agentJoinMs": 5766,
+ "agentAddress": "6EVNviiQcX7nEDJ9ZcSmjbqdonW4USowzpUZsjipbKno.F4pj8Wy4bzrRK5em3sLaWZEsD4vgZAe9ZU81WWrTGUpw@EvaELeejb3vote7jMrB88grsDagWDff5swHcAJ9eZFt",
+ "tag": "TXxX6HgS... (a random tag)",
+ "asked": "wallet_status {\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}",
+ "answer": "{\"chain\":\"bsc\",\"chainId\":56,\"address\":\"0x000000000000000000000000000000000000dEaD\",\"block\":141272508,\"native\":\"18150243.619502292234081081\",\"tokens\":{\"USDT\":\"315653.11567643798438513\",\"USDC\":\"2058.680293075088474088\"}}",
+ "roundTripMs": 5125
+}

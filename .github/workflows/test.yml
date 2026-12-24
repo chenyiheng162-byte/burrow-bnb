@@ -1,0 +1,21 @@
+name: test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/report.mjs --check
+      - run: node scripts/web-check.mjs 0 # local checks only: page loads, direct request refused, recording plays, no overflow
+        env:
+          CHROME: google-chrome
+          LOCAL_ONLY: 1

@@ -1,0 +1,767 @@
+{
+ "at": "2026-12-24T19:43:09.632Z",
+ "node": "v26.15.1",
+ "platform": "darwin",
+ "rounds": 3,
+ "load": [
+  37.2,
+  37.9,
+  43
+ ],
+ "samples": [
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 843
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 868
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 178
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 533
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 173
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 177
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 184
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 178
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 175
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 176
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 178
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 297
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 5433,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 82295,
+   "sends": 4
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": false,
+   "ms": 100387,
+   "sends": 4,
+   "error": "eth_getTransactionReceipt: 3 mixnet attempts failed; nothing was sent in clear"
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": false,
+   "ms": 141310,
+   "sends": 6,
+   "error": "eth_call: 3 mixnet attempts failed; nothing was sent in clear"
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": false,
+   "ms": 180230,
+   "sends": 8,
+   "error": "no answer through the mixnet in 180 s (8 sends)"
+  }
+ ],
+ "agentJoinMs": 6330,
+ "callerJoinMs": 5191,
+ "sourceIp": {
+  "direct": "withheld",
+  "differ": false
+ },
+ "agent": {
+  "openedTcp": [
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "nym-exit.node3.vinlexnodes.xyz:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "stake-01.turquoiselab.io:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "nym-exit.ch-3.spectredao.net:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "nym-exit.node3.vinlexnodes.xyz:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "nym-exit.ch-3.spectredao.net:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "stake-01.turquoiselab.io:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.ro-5.lunardao.net:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "exit-node.finland-7.nym.cat:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.ro-5.lunardao.net:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "pulse2.nymgateway.com:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "exit-node.finland-7.nym.cat:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "pulse2.nymgateway.com:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-hu02.hermes-stakepool.de:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.hkg2.craftdome.app:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.nl-7.silentriver.foo:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.hkg2.craftdome.app:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-hu02.hermes-stakepool.de:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "uzo06.turquoiselab.io:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.nl-7.silentriver.foo:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "node-11.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "uzo06.turquoiselab.io:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "node-11.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-uturunku.bwnym.xyz:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.node8.vinlexnodes.xyz:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.ca15.bhsysmx.st:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-patacon3.patacon-nym.xyz:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-uturunku.bwnym.xyz:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.node8.vinlexnodes.xyz:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "node-21.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.ca15.bhsysmx.st:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-patacon3.patacon-nym.xyz:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "node-21.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "gw-us-05.nym.aethergate.org:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "pulse19.nymgateway.com:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "fr2.oceanus-nym-vpn-exit.ch:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "unknown"
+   }
+  ],
+  "refused": [],
+  "listeningSockets": 0
+ },
+ "callerTcp": [
+  {
+   "phase": "direct baseline",
+   "target": "bsc-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "bsc-testnet-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "api.ipify.org:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "nym-exit.node15.vinlexnodes.xyz:9001"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "nym-exit.node15.vinlexnodes.xyz:9001"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  }
+ ],
+ "callerRefused": [],
+ "exitsReplaced": 1,
+ "summary": [
+  {
+   "flow": "agent ping (never leaves the mixnet)",
+   "direct": null,
+   "burrow": {
+    "ok": 1,
+    "of": 1,
+    "medianMs": 5433,
+    "worstMs": 5433
+   }
+  },
+  {
+   "flow": "wallet_status on BSC",
+   "direct": {
+    "ok": 3,
+    "of": 3,
+    "medianMs": 175,
+    "worstMs": 843
+   },
+   "burrow": {
+    "ok": 1,
+    "of": 1,
+    "medianMs": 82295,
+    "worstMs": 82295
+   }
+  },
+  {
+   "flow": "tx_status on BSC testnet",
+   "direct": {
+    "ok": 3,
+    "of": 3,
+    "medianMs": 177,
+    "worstMs": 868
+   },
+   "burrow": {
+    "ok": 0,
+    "of": 1,
+    "medianMs": null,
+    "worstMs": null
+   }
+  },
+  {
+   "flow": "find_agent on BSC (ERC-8004)",
+   "direct": {
+    "ok": 3,
+    "of": 3,
+    "medianMs": 178,
+    "worstMs": 184
+   },
+   "burrow": {
+    "ok": 0,
+    "of": 1,
+    "medianMs": null,
+    "worstMs": null
+   }
+  },
+  {
+   "flow": "exit_ip (api.ipify.org)",
+   "direct": {
+    "ok": 3,
+    "of": 3,
+    "medianMs": 297,
+    "worstMs": 533
+   },
+   "burrow": {
+    "ok": 0,
+    "of": 1,
+    "medianMs": null,
+    "worstMs": null
+   }
+  }
+ ]
+}

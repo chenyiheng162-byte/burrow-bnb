@@ -1,0 +1,225 @@
+import qrcode from 'qrcode-generator';
+import { ADDRESS, gatewayOf, loadWasm, openNymNode } from '../src/nymnode.mjs';
+import { createAnswerer, createCaller } from '../src/wire.mjs';
+import { createBnbAgent } from '../src/mcp.mjs';
+import { createExit, openWorkingExit } from '../src/exit.mjs';
+
+const $ = (id) => document.getElementById(id);
+const log = (s) => { $('log').textContent += `${new Date().toISOString().slice(11, 19)} ${s}\n`; };
+const box = (id, state, text) => { $(id).dataset.state = state; $(id).textContent = text; log(text); };
+const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
+const short = (e) => String(e?.message ?? e).split('\n')[0].slice(0, 200);
+const rows = (id, list) => $(id).replaceChildren(...list.flatMap(([k, v]) => {
+  const dt = document.createElement('dt'); const dd = document.createElement('dd');
+  dt.textContent = k; dd.textContent = v;
+  return [dt, dd];
+}));
+
+const TOOLS = {
+  me: { name: 'who_am_i', label: null, args: () => ({}) },
+  wallet: { name: 'wallet_status', label: 'Wallet address', value: '0x000000000000000000000000000000000000dEaD', args: (v) => ({ chain: 'bsc', address: v }) },
+  tx: { name: 'tx_status', label: 'Transaction hash', value: '0x0159c156b455e9cf2971d325d14646d0e0feb2090ecc53eafdbadf71e8d4aebf', args: (v) => ({ chain: 'bsc-testnet', hash: v }) },
+  ip: { name: 'exit_ip', label: null, args: () => ({}) },
+  agent: { name: 'find_agent', label: 'Agent id', value: '1', args: (v) => ({ chain: 'bsc', agent_id: v }) },
+};
+
+let target; // the agent's Nym address
+let caller; // promise of the calling end
+let callerAddress;
+const seenByAgent = []; // filled only when the agent runs in this tab
+
+// An agent keeps its address when its tab is reloaded. A caller is somebody new every time.
+async function join(label, onMessage) {
+  const kept = label === 'agent' && JSON.parse(sessionStorage.getItem('burrow-agent') ?? 'null');
+  for (let i = 1; ; i++) {
+    const clientId = kept ? kept.clientId : `burrow-${label}-${crypto.randomUUID()}`;
+    try {
+      const node = await openNymNode({ clientId, gateway: kept ? kept.gateway : undefined, onMessage, timeoutMs: 60_000 });
+      if (label === 'agent') sessionStorage.setItem('burrow-agent', JSON.stringify({ clientId, gateway: gatewayOf(node.address) }));
+      return node;
+    } catch (e) {
+      log(`${label}: could not join the mixnet (${short(e)}), try ${i} of 4`);
+      if (i === 4 && kept) sessionStorage.removeItem('burrow-agent');
+      if (i === 4) throw new Error('The mixnet did not let us in after four tries. Nothing was sent in clear. Try again, or watch the recorded run.');
+    }
+  }
+}
+
+// Downloaded once; each blob address loads as a separate copy of the client.
+let exitFile;
+async function freshClient() {
+  exitFile ??= fetch('exit.js').then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); });
+  let file;
+  try { file = await exitFile; } catch (e) { exitFile = undefined; throw e; }
+  const url = URL.createObjectURL(new Blob([file], { type: 'text/javascript' }));
+  try { return (await import(url)).copy; } finally { URL.revokeObjectURL(url); }
+}
+
+function openCaller() {
+  caller ??= (async () => {
+    let c;
+    const node = await join('caller', (bytes) => c.onMessage(bytes));
+    callerAddress = node.address;
+    c = createCaller({ ask: (bytes) => node.ask(bytes, target), onSend: (n) => { if (n > 1) box('call-status', 'busy', `No answer yet, sending the same question again (${n}).`); } });
+    return c;
+  })();
+  caller.catch(() => { caller = undefined; }); // let the next press try again
+  return caller;
+}
+
+async function callTool(name, args) {
+  const c = await openCaller();
+  const started = Date.now();
+  const m = await c.call({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
+  const text = m?.error?.message ?? m?.result?.content?.[0]?.text ?? '';
+  if (m?.error || m?.result?.isError) throw new Error(`The agent answered with an error: ${text}`);
+  return { text, ms: Date.now() - started };
+}
+
+function showCaller(address, note) {
+  target = address;
+  $('target').textContent = `nym:${address}`;
+  $('caller-side').hidden = false;
+  box('call-status', 'idle', note);
+}
+
+function showLearned({ kind, agent, call }) {
+  $('result').hidden = false;
+  $('result-kind').textContent = kind;
+  rows('agent-saw', agent);
+  rows('caller-saw', call);
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+$('start').onclick = async () => {
+  $('start').disabled = true;
+  try {
+    box('status', 'busy', 'Joining the Nym mixnet. This usually takes 5 to 60 seconds.');
+    const started = Date.now();
+    let answer;
+    let closeOld = () => {};
+    const viaExit = createExit({
+      limit: 1,
+      onReplace: () => { log('agent: that exit went silent, opening another; the address stays'); closeOld(); },
+      open: async () => {
+        const exit = await openWorkingExit(freshClient, { log: (s) => log(`agent: ${s}`) });
+        closeOld = () => { Promise.resolve(exit.close()).catch(() => {}); };
+        log('agent: a working exit tunnel is open');
+        return exit.send;
+      },
+    });
+    const mcp = createBnbAgent({ fetch: viaExit, onAttempt: (a) => log(`agent: ${a.method} to ${new URL(a.url).host} through a Nym exit: ${a.ok ? 'ok' : a.error} (${secs(a.ms)})`) });
+    const node = await join('agent', (bytes, tag) => answer(bytes, tag));
+    answer = createAnswerer({
+      reply: (bytes, tag) => node.reply(bytes, tag),
+      log: (e) => log(`agent: ${e.event} caller ${e.caller}${e.ms === undefined ? '' : ` in ${secs(e.ms)}`}`),
+      handle: (body, { caller: tag }) => {
+        seenByAgent.push({ tag, asked: `${body?.params?.name ?? body?.method} ${JSON.stringify(body?.params?.arguments ?? {})}` });
+        box('status', 'ok', `Agent is up. Questions received: ${seenByAgent.length}. Last caller: ${tag} (a random tag, not an address).`);
+        return mcp(body, { caller: tag });
+      },
+    });
+    box('status', 'ok', `Agent is up after ${secs(Date.now() - started)}. It has a Nym address and no URL. Keep this tab open.`);
+    const url = `${location.origin}${location.pathname}#call=${node.address}`;
+    const qr = qrcode(0, 'L');
+    qr.addData(url);
+    qr.make();
+    const img = new Image();
+    img.src = qr.createDataURL(4, 8);
+    img.alt = 'QR code of the caller link';
+    $('qr').replaceChildren(img);
+    $('link').href = url;
+    $('invite').hidden = false;
+    $('ip').disabled = false;
+    showCaller(node.address, 'You can also call it from this tab, as a second Nym client.');
+  } catch (e) {
+    box('status', 'fail', short(e));
+    $('start').disabled = false;
+  }
+};
+
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('link').href); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy failed'; }
+};
+
+$('tool').onchange = () => {
+  const t = TOOLS[$('tool').value];
+  $('arg').hidden = $('arg-label').hidden = !t.label;
+  $('arg-label').textContent = t.label ?? '';
+  $('arg').value = t.value ?? '';
+};
+
+$('ask').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const t = TOOLS[$('tool').value];
+  $('send').disabled = true;
+  try {
+    box('call-status', 'busy', caller ? 'Sent. Waiting for the answer.' : 'Joining the mixnet as a caller, then sending.');
+    const before = seenByAgent.length;
+    const { text, ms } = await callTool(t.name, t.args($('arg').value.trim()));
+    const next = t.name !== 'who_am_i' ? '' : /still opening/.test(text) ? ' Its way out to BNB Chain is still opening; ask for a wallet in a minute.' : ' Now ask it to read a BNB Chain wallet.';
+    box('call-status', 'ok', `Answer after ${secs(ms)}: ${text}${next}`);
+    const seen = seenByAgent[before];
+    showLearned({
+      kind: seen ? 'Live, from this tab. Both ends run here, so they share one device.' : 'Live. The agent runs somewhere else; the left side is what our agent code receives.',
+      agent: [['Who called', seen ? seen.tag : 'a random tag'], ['Question', seen ? seen.asked : `${t.name} ${JSON.stringify(t.args($('arg').value.trim()))}`], ['Caller IP', 'not in the message'], ['Caller Nym address', 'not in the message']],
+      call: [['Agent address', `nym:${target}`], ['Answer', text], ['Agent IP', 'not in the message'], ['Round trip', secs(ms)]],
+    });
+  } catch (e) {
+    box('call-status', 'fail', short(e));
+  } finally { $('send').disabled = false; }
+};
+
+$('replay').onclick = async () => {
+  const r = await fetch('recording.json').then((x) => x.json());
+  box('status', 'busy', `Recording of ${r.at}. The agent joined the mixnet in ${secs(r.agentJoinMs)}.`);
+  await new Promise((x) => setTimeout(x, 1200));
+  box('status', 'busy', `Recording. A caller asked: ${r.asked}`);
+  await new Promise((x) => setTimeout(x, 1500));
+  box('status', 'ok', `Recording. The answer came back after ${secs(r.roundTripMs)}.`);
+  showLearned({
+    kind: `Recorded ${r.at} on the live Nym mixnet with ${r.how}. Nothing is being sent now.`,
+    agent: [['Who called', r.tag], ['Question', r.asked], ['Caller IP', 'not in the message'], ['Caller Nym address', 'not in the message']],
+    call: [['Agent address', `nym:${r.agentAddress}`], ['Answer', r.answer], ['Agent IP', 'not in the message'], ['Round trip', secs(r.roundTripMs)]],
+  });
+};
+
+$('bypass').onclick = async () => {
+  const url = 'https://bsc-dataseed.bnbchain.org';
+  let blocked = false;
+  const seen = (e) => { if (e.blockedURI.startsWith(url)) blocked = true; };
+  document.addEventListener('securitypolicyviolation', seen);
+  let reached = false;
+  try { await fetch(url, { method: 'POST', body: '{}' }); reached = true; } catch { /* expected */ }
+  await new Promise((r) => setTimeout(r, 200));
+  document.removeEventListener('securitypolicyviolation', seen);
+  if (reached) box('check-status', 'fail', 'The direct request got out. The protection of this page is not working.');
+  else if (blocked) box('check-status', 'ok', `Refused. The browser blocked a direct request to ${new URL(url).host} because this page's security policy does not allow it.`);
+  else box('check-status', 'fail', 'The direct request failed, but not because of the security policy. This proves nothing; are you offline?');
+};
+
+$('ip').onclick = async () => {
+  $('ip').disabled = true;
+  try {
+    box('check-status', 'busy', 'Asking api.ipify.org twice: directly from this browser, and by way of the agent.');
+    const [direct, agent] = await Promise.all([fetch('https://api.ipify.org?format=json').then((r) => r.json()), callTool('exit_ip', {})]);
+    const via = JSON.parse(agent.text).ip;
+    box('check-status', direct.ip === via ? 'fail' : 'ok', `api.ipify.org sees ${direct.ip} when this browser asks, and ${via} when the agent asks. ${direct.ip === via ? 'They are the same: the mixnet is not in use.' : 'The second is a Nym exit.'}`);
+  } catch (e) {
+    box('check-status', 'fail', `${short(e)} No comparison was made.`);
+  } finally { $('ip').disabled = false; }
+};
+
+$('tool').onchange();
+const wanted = new URLSearchParams(location.hash.slice(1)).get('call');
+try {
+  await loadWasm('nym_client_wasm_bg.wasm');
+  box('status', 'idle', 'Ready. Nothing has been sent yet.');
+  $('start').disabled = false;
+} catch (e) { box('status', 'fail', `The Nym client did not load: ${short(e)}`); }
+if (wanted && ADDRESS.test(wanted)) {
+  $('agent-side').hidden = true;
+  showCaller(wanted, 'You opened a link to a live agent. Send it a question; the first one takes longer because this browser has to join the mixnet.');
+} else if (wanted) box('status', 'fail', 'The agent address in this link is not valid.');
+addEventListener('hashchange', () => location.reload());
+window.burrow = { state: () => ({ target, callerAddress, seenByAgent }) }; // used by scripts/web-check.mjs

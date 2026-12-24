@@ -84,10 +84,10 @@ Asking the agent itself is the dependable part. The slow and fragile part is the
 
 ## How it stays off clearnet
 
-- The guard is armed before anything is opened. After that the Node process can reach only the Nym API and the entry gateways that API lists, each on its own port, plus one loopback port when it forwards to your MCP server. Other connections, DNS queries, UDP, listening ports, child processes, worker threads and native addons are refused and counted. [`scripts/syscall-check.mjs`](scripts/syscall-check.mjs) checks the same from outside with `strace`, native code included; it is part of the `live` workflow and has not been run yet.
+- The guard is armed before anything is opened. After that the Node process can reach only Nym's own hosts under `nymtech.net` (the API among them), the entry gateways that API lists, each on its own port, plus one loopback port when it forwards to your MCP server. Other connections, DNS queries, UDP, listening ports, child processes, worker threads and native addons are refused and counted. [`scripts/syscall-check.mjs`](scripts/syscall-check.mjs) checks the same from outside with `strace`, native code included; it is part of the `live` workflow and has not been run yet.
 - The chain code has no default `fetch`. It uses the mixnet one it is handed or throws.
 - Proxy variables would hide where connections go, so Burrow runs itself again without them.
-- The web page's Content-Security-Policy leaves BNB Chain nodes out. The **Try to reach a BNB node directly** button shows the browser refusing.
+- The web page's Content-Security-Policy leaves BNB Chain nodes out of the HTTPS hosts it may call. It has to allow any `wss:` host for the entry gateways, so it would not stop a node reached by WebSocket; the page has no code that opens one. The **Try to reach a BNB node directly** button shows the browser refusing.
 
 ## Limits
 

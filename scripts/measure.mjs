@@ -5,7 +5,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { loadavg, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { withoutProxy } from '../src/noproxy.mjs';
+import { endWithParent, withoutProxy } from '../src/noproxy.mjs';
 import { contacts, guardProcess, startNode } from '../src/node.mjs';
 import { createBnbAgent } from '../src/mcp.mjs';
 import { createCaller } from '../src/wire.mjs';
@@ -14,6 +14,7 @@ const rounds = Number(process.argv[2] ?? 5);
 const out = process.argv[3];
 if (!Number.isInteger(rounds) || rounds < 1) { console.error('usage: measure.mjs [rounds] [out.json]'); process.exit(2); }
 await withoutProxy();
+endWithParent(() => process.exit(1));
 const print = console.log.bind(console);
 for (const k of ['log', 'info', 'debug', 'warn']) console[k] = () => {}; // the WASM client is talkative
 
@@ -57,10 +58,11 @@ contacts.phase = 'caller setup';
 const guard = await guardProcess();
 let caller;
 let sends = 0;
+let lastSent;
 const t0 = Date.now();
 const node = await startNode({ log: (s) => console.error(s), onMessage: (b) => caller.onMessage(b) });
 result.callerJoinMs = Date.now() - t0;
-caller = createCaller({ ask: (b) => node.ask(b, address), onSend: () => sends++ });
+caller = createCaller({ ask: (b) => node.ask(b, address), onSend: (_n, bytes) => { sends++; lastSent = new TextDecoder().decode(bytes); } });
 contacts.phase = 'calling';
 let first;
 let mixIp;
@@ -89,7 +91,7 @@ for (let r = 0; r < rounds; r++) {
       ok = good(m);
       if (!ok) error = m?.result?.content?.[0]?.text ?? m?.error?.message;
       if (ok && body.params?.name === 'exit_ip') mixIp = m.result.structuredContent.ip;
-      if (ok && !first && body.params?.name === 'wallet_status') first = { ms: performance.now() - t, answer: m.result.content[0].text, body };
+      if (ok && !first && body.params?.name === 'wallet_status') first = { ms: performance.now() - t, answer: m.result.content[0].text, received: lastSent };
     } catch (e) { error = e.message; }
     result.samples.push({ route: 'burrow', flow, ok, ms: Math.round(performance.now() - t), sends: sends - before, ...(error && { error }) });
     console.error(`${flow}: ${ok ? 'ok' : error} ${(result.samples.at(-1).ms / 1000).toFixed(1)} s`);
@@ -100,7 +102,7 @@ for (let r = 0; r < rounds; r++) {
 print(JSON.stringify({ sourceIp: result.sourceIp, agentJoinMs: result.agentJoinMs, callerJoinMs: result.callerJoinMs, summary: result.summary }, null, 2));
 if (first && process.env.RECORD) {
   const tag = /caller (\S{8})/.exec(agentLog.join(''))?.[1];
-  writeFileSync(process.env.RECORD, `${JSON.stringify({ at: `${result.at.slice(0, 16).replace('T', ' ')} UTC`, how: 'scripts/measure.mjs, two separate processes on one machine', agentJoinMs: result.agentJoinMs, agentAddress: address, tag: `${tag}... (a random tag)`, asked: `wallet_status ${JSON.stringify(first.body.params.arguments)}`, answer: first.answer, roundTripMs: Math.round(first.ms) }, null, 1)}\n`);
+  writeFileSync(process.env.RECORD, `${JSON.stringify({ at: `${result.at.slice(0, 16).replace('T', ' ')} UTC`, how: 'scripts/measure.mjs, two separate processes on one machine', agentJoinMs: result.agentJoinMs, agentAddress: address, tag: `${tag}... (a random tag)`, received: first.received, answer: first.answer, roundTripMs: Math.round(first.ms) }, null, 1)}\n`);
 }
 stop();
 rmSync(dir, { recursive: true, force: true });

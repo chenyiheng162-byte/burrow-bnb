@@ -116,7 +116,7 @@ async function visit() {
     const seen = await agent.js('JSON.stringify(burrow.state().seenByAgent)');
     r.agentSaw = JSON.parse(seen ?? '[]');
     r.callerAddressReachedAgent = Boolean(callerAddress && seen.includes(callerAddress));
-    if (r.outcome !== 'answered') r.agentLog = await agent.js(`document.getElementById('log').textContent`);
+    if (r.outcome !== 'answered' || r.answerMs > 30_000 || r.chainMs > 60_000) r.agentLog = await agent.js(`document.getElementById('log').textContent`);
     return r;
   } finally { await agent.close(); await caller?.close(); }
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { loadState, saveState } from '../src/state.mjs';
 import { armGuard } from '../src/guard.mjs';
-import { gatewayList } from '../src/node.mjs';
+import { gatewayList, joinWith } from '../src/node.mjs';
 import { dropProxyVariables } from '../src/noproxy.mjs';
 
 const done = (r) => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
@@ -80,4 +80,32 @@ test('the gateway list keeps host names with a TLS port and refuses an empty lis
   assert.deepEqual(gatewayList(reply(entry('gw.example', 9001), entry(null, 9001), entry('192.0.2.1', 9001), entry('plain.example', null), { entry: null })), [['gw.example', 9001]]);
   assert.throws(() => gatewayList(reply()), /empty/);
   assert.throws(() => gatewayList({}), /empty/);
+});
+
+test('a kept address waits for the gateway to drop the old connection, and other failures still end', async () => {
+  let n = 0;
+  const held = async () => { if (++n < 9) throw new Error('gateway returned an error response: There is already an open connection to this client'); return 'up'; };
+  assert.equal(await joinWith(held, { kept: true, everyMs: 1 }), 'up');
+  n = 0;
+  await assert.rejects(joinWith(held, { kept: true, everyMs: 5, patienceMs: 0 }), /already an open/);
+  n = 0;
+  await assert.rejects(joinWith(async () => { n++; throw new Error('gone'); }, { kept: true, everyMs: 1 }), /gone/);
+  assert.equal(n, 4);
+});
+
+test('when the outer process is killed hard, the inner one ends too', async (t) => {
+  const { spawn } = await import('node:child_process');
+  const lib = new URL('../src/noproxy.mjs', import.meta.url).href;
+  // the outer copy sees a proxy variable and starts itself again; the inner one prints its process id
+  const code = `import { endWithParent, withoutProxy } from '${lib}'; await withoutProxy(); endWithParent(() => process.exit(0), 20); setInterval(() => {}, 1000); console.log(process.pid);`;
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  writeFileSync(join(dir, 'x.mjs'), code);
+  const outer = spawn(process.execPath, [join(dir, 'x.mjs')], { env: { ...process.env, HTTP_PROXY: 'http://127.0.0.1:1' }, stdio: ['ignore', 'pipe', 'ignore'] });
+  const inner = Number(await new Promise((r) => outer.stdout.once('data', r)));
+  assert.notEqual(inner, outer.pid);
+  outer.kill('SIGKILL');
+  const alive = () => { try { process.kill(inner, 0); return true; } catch { return false; } };
+  for (let i = 0; i < 200 && alive(); i++) await new Promise((r) => setTimeout(r, 50));
+  assert.equal(alive(), false);
 });

@@ -6,12 +6,13 @@ import { parseArgs } from 'node:util';
 import { privateKeyToAccount } from 'viem/accounts';
 import { CHAINS } from '../src/bnb.mjs';
 import { guardProcess, openExitTunnel } from '../src/node.mjs';
-import { withoutProxy } from '../src/noproxy.mjs';
+import { endWithParent, withoutProxy } from '../src/noproxy.mjs';
 import { publishCard } from '../src/publish.mjs';
 import { agentCard, cardUri, registerCall } from '../src/registry.mjs';
 import { createMixRpc } from '../src/transport.mjs';
 
 await withoutProxy();
+endWithParent(() => process.exit(1));
 const print = console.log.bind(console);
 const say = (s) => process.stderr.write(`${new Date().toISOString().slice(11, 19)} ${s}\n`);
 for (const k of ['log', 'info', 'debug', 'warn']) console[k] = () => {};

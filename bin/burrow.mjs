@@ -5,12 +5,13 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { withoutProxy } from '../src/noproxy.mjs';
+import { childEnv, endWithParent, withoutProxy } from '../src/noproxy.mjs';
 
 const USAGE = `burrow: a public identity and no public address for BNB Chain agents
 
-  burrow serve [--mcp http://127.0.0.1:3000/mcp] [--state FILE] [--connections FILE]
+  burrow serve [--mcp http://127.0.0.1:3000/mcp --tools NAME,NAME|all] [--state FILE] [--connections FILE]
       Put an agent behind a Nym address. Without --mcp it serves the built-in BNB Chain tools.
+      Anybody who has the address can call it. --tools says which tools of your server they may use.
   burrow call <agent> <tool> [name=value ...]
       Ask an agent once and print the answer.
   burrow connect <agent>
@@ -23,7 +24,7 @@ const USAGE = `burrow: a public identity and no public address for BNB Chain age
 const { values: opt, positionals: [command, ...rest] } = parseArgs({
   allowPositionals: true,
   options: {
-    mcp: { type: 'string' }, state: { type: 'string', default: join(homedir(), '.burrow', 'agent.state') },
+    mcp: { type: 'string' }, tools: { type: 'string' }, state: { type: 'string', default: join(homedir(), '.burrow', 'agent.state') },
     name: { type: 'string' }, about: { type: 'string', default: '' }, chain: { type: 'string', default: 'bsc-testnet' }, 'agent-id': { type: 'string' },
     child: { type: 'boolean' }, connections: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
@@ -36,6 +37,8 @@ const fail = (e) => { say(String(e?.message ?? e).split('\n')[0]); process.exit(
 
 if (opt.help || !command) { console.log(USAGE); process.exit(command || opt.help ? 0 : 2); }
 if (['serve', 'call', 'connect'].includes(command)) await withoutProxy();
+let bye = () => process.exit(0); // serve makes this say goodbye to the gateway first
+endWithParent(() => bye());
 try {
   if (command === 'serve') await (opt.child ? serve() : supervise());
   else if (command === 'call') await call();
@@ -51,7 +54,7 @@ async function supervise() {
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { stopping = true; child?.kill('SIGTERM'); });
   for (let quick = 0; !stopping;) {
     const started = Date.now();
-    child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--child'], { stdio: 'inherit' });
+    child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...process.argv.slice(2), '--child'], { stdio: 'inherit', env: childEnv() });
     const code = await new Promise((r) => child.once('exit', (c) => r(c)));
     if (stopping) break;
     if (code === 2) process.exit(2);
@@ -63,14 +66,16 @@ async function supervise() {
 }
 
 async function serve() {
-  const { contacts, guardProcess, openExitTunnel, startNode, tunnelCopies } = await import('../src/node.mjs');
+  const { contacts, guardProcess, leave, openExitTunnel, startNode, tunnelCopies } = await import('../src/node.mjs');
+  bye = () => { leave().finally(() => process.exit(0)); };
+  for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => bye());
   const { createAnswerer } = await import('../src/wire.mjs');
   const print = console.log.bind(console);
   quietWasm();
   let handle;
   if (opt.mcp) {
     const { createForwarder } = await import('../src/forward.mjs');
-    try { handle = createForwarder(opt.mcp); } catch (e) { say(e.message); process.exit(2); }
+    try { handle = createForwarder(opt.mcp, { tools: opt.tools === 'all' ? 'all' : opt.tools?.split(',').map((t) => t.trim()).filter(Boolean) }); } catch (e) { say(e.message); process.exit(2); }
   }
   const target = opt.mcp && new URL(opt.mcp);
   const guard = await guardProcess({ allowLoopbackPort: target ? Number(target.port || 80) : undefined });
@@ -80,6 +85,7 @@ async function serve() {
     const { createExit } = await import('../src/exit.mjs');
     let close = () => {};
     handle = createBnbAgent({ fetch: createExit({
+      limit: 1,
       onReplace: () => { say('that Nym exit went silent, looking for another'); close(); },
       async open() {
         if (tunnelCopies() > 30) { say('many exits used, starting a fresh process'); process.exit(75); } // each copy keeps some memory

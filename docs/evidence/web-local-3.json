@@ -1,0 +1,61 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 5.1 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141272508: 18,150,243.6195 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false
+ },
+ "visits": [
+  {
+   "at": "2026-12-24T20:12:30.392Z",
+   "load": 34.2,
+   "agentUpMs": 8846,
+   "answerMs": 13934,
+   "first": "answered",
+   "firstText": "Answer after 3.4 s: You are DTBqT2Z6VdR8PKYiwWJJA1. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 6952,
+   "outcome": "answered",
+   "text": "Answer after 7.0 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141278583: 18,150,244.4205 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "DTBqT2Z6VdR8PKYiwWJJA1",
+     "received": "{\"v\":1,\"id\":\"b7f70589f7e511c181f5779562e01547\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "DTBqT2Z6VdR8PKYiwWJJA1",
+     "received": "{\"v\":1,\"id\":\"5441b422379b451cbc73391d4af6d26f\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:13:06.848Z",
+   "load": 32,
+   "agentUpMs": 10319,
+   "answerMs": 97566,
+   "first": "answered",
+   "firstText": "Answer after 86.4 s: You are RvZWx5C4kMkD7UhaoGZwdv. That is a random tag, and with your message it is all I received. Now ask it to read a BNB Chain wallet.",
+   "chainMs": 152423,
+   "outcome": "answered",
+   "text": "Answer after 152.6 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279136: 18,150,244.4744 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "RvZWx5C4kMkD7UhaoGZwdv",
+     "received": "{\"v\":1,\"id\":\"ede46fde794f3ffe13c480c5e5cb2045\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "RvZWx5C4kMkD7UhaoGZwdv",
+     "received": "{\"v\":1,\"id\":\"af56b0bff5825f4ef83620a1c4b87260\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  }
+ ]
+}

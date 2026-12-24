@@ -1,0 +1,34 @@
+One visit each, 2026-12-24, headless Chrome. The caller page is opened in a new tab of the same window, so the
+agent's tab is in the background; after 370 to 390 s of silence the caller asks. Seconds in front: whole wait. Development script.
+
+== before: the browser's own timers
+Agent is up after 8.3 s. It has a Nym address and no URL. Keep this tab open.
+agent visibility hidden caller visible 20ms timer ticks/s 0.9990009990009989
+waited 390000
+115.5 Answer after 109.1 s: You are 9uPMga1hfdEz5b8J8yaGb9. That i
+180.3 no answer through the mixnet in 180 s (8 sends)
+180.3 no answer through the mixnet in 180 s (8 sends)
+180.2 no answer through the mixnet in 180 s (8 sends)
+wallet no answer through the mixnet in 180 s (8 sends) 180.2
+
+== timers moved into a worker
+Agent is up after 8.3 s. It has a Nym address and no URL. Keep this tab open.
+agent visibility hidden caller visible 20ms timer ticks/s 24.117140396210164
+waited 370000
+ticks/s now 12.5
+12.3 Answer after 4.0 s: You are TEs52mwb93J1ZbYmoSTMj9. That is 
+2.5 Answer after 2.2 s: You are TEs52mwb93J1ZbYmoSTMj9. That is 
+2.1 Answer after 1.9 s: You are TEs52mwb93J1ZbYmoSTMj9. That is 
+2.3 Answer after 1.8 s: You are TEs52mwb93J1ZbYmoSTMj9. That is 
+wallet The agent answered with an error: eth_call: 3 mixnet attempts failed; nothing was sent in clear 168.0
+
+== and an idle exit is tried out every 90 s
+Agent is up after 7.5 s. It has a Nym address and no URL. Keep this tab open.
+agent visibility hidden caller visible 20ms timer ticks/s 23.937007874015748
+waited 370000
+ticks/s now 9.5
+11.5 Answer after 5.9 s: You are WtMDrmMGpz7FgET4Aw9LYk. That is 
+2.7 Answer after 2.5 s: You are WtMDrmMGpz7FgET4Aw9LYk. That is 
+1.8 Answer after 1.8 s: You are WtMDrmMGpz7FgET4Aw9LYk. That is 
+1.8 Answer after 1.5 s: You are WtMDrmMGpz7FgET4Aw9LYk. That is 
+wallet Answer after 5.0 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141284554: 18,150,245.1289 BNB, 315,653.115 5.1

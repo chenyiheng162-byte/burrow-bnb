@@ -6,9 +6,11 @@ Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publi
 
 [Web demo](https://chenyiheng162-byte.github.io/burrow-bnb/) (no wallet, no install) · [Routing report](docs/ROUTING_REPORT.md)
 
+![The caller page: an answer read from BNB Chain, and below it the whole message each side received](docs/caller.png)
+
 ## Try it in a minute
 
-Open the web demo and press **Start an agent in this tab**. The tab gets a Nym address. Open the caller link on a phone, or in another tab, and ask what it knows about you: a random tag, no IP. Then ask it to read a BNB Chain wallet. The page shows what each side learned about the other. **Show a recorded run** replays a real recorded call if the mixnet is slow at that moment; it says it is a recording.
+Open the web demo and press **Start an agent in this tab**. The tab gets a Nym address. Open the caller link on a phone, or in another tab, and ask what it knows about you. It answers with everything it received: a random tag and your message, word for word, with no IP in it. Then ask it to read a BNB Chain wallet. The page shows the whole message each side got. **Show a recorded run** replays a real recorded call if the mixnet is slow at that moment; it says it is a recording.
 
 ## What it does
 
@@ -23,13 +25,20 @@ It speaks MCP on both ends, so existing agents need no change:
 
 ```sh
 # you already run an MCP server on this machine
-burrow serve --mcp http://127.0.0.1:3000/mcp        # prints nym:<address>
+burrow serve --mcp http://127.0.0.1:3000/mcp --tools quote,status        # prints nym:<address>
 
 # anywhere else, in the configuration of any MCP client that starts stdio servers
 { "command": "node", "args": ["/path/to/burrow-bnb/bin/burrow.mjs", "connect", "nym:<address>"] }
 ```
 
-[`scripts/mcp-check.mjs`](scripts/mcp-check.mjs) did this with the official MCP SDK's own client and server, neither of which knows about Nym. Half way it kills the agent process and starts it again: the address was the same and the client's session carried on ([record](docs/evidence/mcp-check-2026-12-24.json)). The server in that run saw every call come from `127.0.0.1`.
+[`scripts/mcp-check.mjs`](scripts/mcp-check.mjs) did this with the official MCP SDK's own client and server, neither of which knows about Nym ([record](docs/evidence/mcp-check-2026-12-24.json)). In that run:
+
+- the server saw every call come from `127.0.0.1`;
+- a tool that was not named in `--tools` could be neither seen nor called;
+- 50 KB went in and 200 KB came back complete, in 16 s;
+- the agent was killed with SIGKILL and started again. Four seconds later it was back at the same address, and the client's MCP session, which the server counts calls in, went on.
+
+An address can be passed on, and a card is public, so think of every tool you open as open to everybody. That is why `serve --mcp` does not start without `--tools`. Some MCP clients give up after 60 s; raise that limit if yours lets you, because a slow mixnet can take longer.
 
 ## Run it
 
@@ -64,18 +73,18 @@ On one busy laptop with a VPN, 2026-12-24 ([routing report](docs/ROUTING_REPORT.
 
 | | Answered | Time |
 |---|---|---|
-| Web page: "what do you know about me", stays inside the mixnet | 6 of 6 visits | 9 to 14 s from the click, with joining the mixnet |
-| Web page: a BSC wallet, through a Nym exit | 4 of 6 visits | 15 to 43 s |
-| Command line: a question that stays inside the mixnet | 4 of 4 | median 3.3 s |
-| Command line: questions that need an exit | 13 of 16 | medians 4 to 10 s, slowest 82 s; 0.2 to 0.3 s without the mixnet |
+| Web page: "what do you know about me", stays inside the mixnet | 17 of 17 visits | median 13 s from the click, with joining the mixnet; slowest 98 s |
+| Web page: a BSC wallet, through a Nym exit | 15 of 17 visits | median 17 s, slowest 152 s |
+| Command line: a question that stays inside the mixnet | 12 of 12 | median 2.4 s |
+| Command line: questions that need an exit | 45 of 48 | medians 4 to 9 s, slowest 82 s; 0.2 s without the mixnet |
 
-These are small numbers from one place. The `live` workflow repeats them on clean machines; it has not been run yet.
+These are small numbers from one place, and they include the runs made before a fix to how long a question is kept alive. Since that fix every one was answered (32 of 32 through an exit on the command line, 11 of 11 wallets on the page), but the exits were also better at that hour. A separate test with the agent's tab left in the background had one failed wallet read. The `live` workflow repeats them on clean machines; it has not been run yet.
 
-Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and replaces it when it goes silent, while the agent stays reachable at the same address. This suits questions and errands, not trading.
+Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and replaces it when it goes silent, also while nobody is asking. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
 
 ## How it stays off clearnet
 
-- The guard is armed before anything is opened. After that the Node process can reach only the Nym API and the entry gateways that API lists, each on its own port, plus one loopback port when it forwards to your MCP server. Other connections, DNS queries, UDP, listening ports, child processes, worker threads and native addons are refused and counted.
+- The guard is armed before anything is opened. After that the Node process can reach only the Nym API and the entry gateways that API lists, each on its own port, plus one loopback port when it forwards to your MCP server. Other connections, DNS queries, UDP, listening ports, child processes, worker threads and native addons are refused and counted. [`scripts/syscall-check.mjs`](scripts/syscall-check.mjs) checks the same from outside with `strace`, native code included; it is part of the `live` workflow and has not been run yet.
 - The chain code has no default `fetch`. It uses the mixnet one it is handed or throws.
 - Proxy variables would hide where connections go, so Burrow runs itself again without them.
 - The web page's Content-Security-Policy leaves BNB Chain nodes out. The **Try to reach a BNB node directly** button shows the browser refusing.
@@ -88,17 +97,19 @@ Asking the agent itself is the dependable part. The slow and fragile part is the
 - What you ask is visible to the agent, and what the agent asks is visible to the RPC node. Within one connection the agent can tell that calls come from the same caller; `burrow call` uses a new identity every time.
 - Somebody who watches both ends of the network for long can still try to match timing. Nym adds delays and cover traffic against this; we did not measure it.
 - Publishing a card is an ordinary transaction. Whatever links to that wallet links to the agent.
+- `--tools` limits which tools can be called, not what they are called with. There is no caller login and no payment.
 - What your MCP server writes in its answers is up to you. If it tells callers its IP, Burrow does not stop it.
-- The guard is a set of patches in one process, not a firewall. Code inside native libraries and sockets opened before it are out of its reach. The tests cover it; there is no packet capture.
+- The guard is a set of patches in one process, not a firewall. Code inside native libraries and sockets opened before it are out of its reach. The tests cover it; there is no packet capture, and the system call check has not been run yet.
 - `nym:` as an endpoint in an ERC-8004 card is our own convention. Other tools will not follow it.
 - One request, one answer, up to 64 KB in and 256 KB out. MCP features that need the server to speak first do not pass.
 - Reading the sender tag relies on the memory layout of `@nymproject/nym-client-wasm` 1.4.1. That version is pinned, and an unexpected layout stops the program.
+- The key file (`~/.burrow/agent.state`) is the agent's identity and is not encrypted; only your user can read it. Run one copy at a time: the gateway lets an address in once.
 - The web agent lives as long as its tab. Anybody with the link can ask it questions; it holds no key.
 - Unaudited hackathon software.
 
 ## Same team, other project
 
-Our other Nym entry, [Mixlatch](https://github.com/chenyiheng162-byte/mixlatch-bnb), hides the client of an RPC node. Burrow hides a service from its users and the users from the service, which needs mixnet messages and reply blocks instead of an exit. `src/transport.mjs`, `src/bnb.mjs` and the first version of `src/guard.mjs` come from Mixlatch.
+Our other Nym entry, [Mixlatch](https://github.com/chenyiheng162-byte/mixlatch-bnb), hides whoever calls an RPC node, including an MCP server that makes such calls. It has no way in: nobody can call it through the mixnet. Burrow is the way in. It hides a service from its users and the users from the service, which needs mixnet messages and reply blocks instead of an exit. `src/transport.mjs`, `src/bnb.mjs` and the first version of `src/guard.mjs` come from Mixlatch.
 
 ## AI disclosure
 

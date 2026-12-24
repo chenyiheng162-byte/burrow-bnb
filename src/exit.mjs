@@ -2,7 +2,9 @@
 // open, and one copy of the client can open only one tunnel. So every request gets a time
 // limit, and after `limit` misses in a row the exit is replaced through open(n), which
 // loads a fresh copy of the client. The agent keeps its address and stays reachable meanwhile.
-export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_000, tries = 2, onReplace = () => {} }) {
+// After `keepMs` without a request an open exit is tried out, so that one that died while nobody
+// asked is replaced before the next question.
+export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_000, tries = 2, keepMs = 90_000, probe = prove, onReplace = () => {} }) {
   let n = 0;
   let misses = 0;
   let current;
@@ -23,7 +25,11 @@ export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_0
     });
   };
   start();
+  let last = Date.now();
+  const keep = setInterval(() => { if (working && Date.now() - last >= keepMs) probe(exitFetch).catch(() => {}); }, keepMs / 3);
+  keep.unref?.();
   const exitFetch = async (url, init) => {
+    last = Date.now();
     if (!current) start();
     const used = current;
     const send = await used;
@@ -41,7 +47,7 @@ export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_0
       throw e;
     } finally { clearTimeout(timer); }
   };
-  return Object.assign(exitFetch, { ready: () => working });
+  return Object.assign(exitFetch, { ready: () => working, stop: () => clearInterval(keep) });
 }
 
 // Without its own id every tab and every copy would share one Nym identity, and the

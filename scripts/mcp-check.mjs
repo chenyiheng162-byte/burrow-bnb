@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,27 +14,34 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { z } from 'zod';
 
 const bin = fileURLToPath(new URL('../bin/burrow.mjs', import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), 'burrow-mcp-'));
 const result = { at: new Date().toISOString(), node: process.version, steps: [] };
 const step = (name, value) => { result.steps.push({ s: Math.round((Date.now() - Date.parse(result.at)) / 1000), name, value }); console.log(`${result.steps.at(-1).s} s  ${name}: ${JSON.stringify(value)}`); };
 
+// The server keeps state per MCP session and refuses requests without one, as the SDK does by default.
+const sessions = new Map();
 const http = createServer(async (req, res) => {
+  const known = sessions.get(req.headers['mcp-session-id']);
+  if (known) { known.seen = req; return known.transport.handleRequest(req, res); }
+  const session = { seen: req, calls: 0 };
   const server = new McpServer({ name: 'plain-server', version: '1.0.0' });
   server.registerTool('whoami', { description: 'What this server can see of its caller.' }, async () => ({
-    content: [{ type: 'text', text: JSON.stringify({ connectionFrom: req.socket.remoteAddress, headers: Object.keys(req.headers).sort() }) }],
+    content: [{ type: 'text', text: JSON.stringify({ connectionFrom: session.seen.socket.remoteAddress, headers: Object.keys(session.seen.headers).sort(), callsInThisSession: ++session.calls }) }],
   }));
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  res.on('close', () => { transport.close(); server.close(); });
-  await server.connect(transport);
-  await transport.handleRequest(req, res);
+  server.registerTool('repeat', { description: 'Repeats a text.', inputSchema: { text: z.string(), times: z.number() } }, async ({ text, times }) => ({ content: [{ type: 'text', text: text.repeat(times) }] }));
+  server.registerTool('owner_only', { description: 'Not opened with --tools.' }, async () => ({ content: [{ type: 'text', text: 'reached' }] }));
+  session.transport = new StreamableHTTPServerTransport({ sessionIdGenerator: randomUUID, onsessioninitialized: (id) => { sessions.set(id, session); } });
+  await server.connect(session.transport);
+  await session.transport.handleRequest(req, res);
 }).listen(0, '127.0.0.1');
 await once(http, 'listening');
 
 const children = new Set();
 async function agent() {
-  const c = spawn(process.execPath, [bin, 'serve', '--child', '--mcp', `http://127.0.0.1:${http.address().port}/mcp`, '--state', join(dir, 'agent.state')], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const c = spawn(process.execPath, [bin, 'serve', '--child', '--mcp', `http://127.0.0.1:${http.address().port}/mcp`, '--tools', 'whoami,repeat', '--state', join(dir, 'agent.state')], { stdio: ['ignore', 'pipe', 'inherit'] });
   children.add(c);
   let out = '';
   for await (const d of c.stdout) { out += d; const m = /nym:\S+/.exec(out); if (m) return { child: c, address: m[0] }; }
@@ -50,15 +58,20 @@ try {
   step('client connected to', client.getServerVersion());
   step('tools', (await client.listTools({}, wait)).tools.map((t) => t.name));
   step('whoami', JSON.parse((await client.callTool({ name: 'whoami', arguments: {} }, undefined, wait)).content[0].text));
+  step('a tool that was not opened', await client.callTool({ name: 'owner_only', arguments: {} }, undefined, wait).then(() => 'reached', (e) => `refused: ${e.message}`));
+  const text = 'x'.repeat(50_000);
+  const t = Date.now();
+  const big = (await client.callTool({ name: 'repeat', arguments: { text, times: 4 } }, undefined, wait)).content[0].text;
+  step('50 KB sent, 200 KB back', { complete: big === text.repeat(4), seconds: Math.round((Date.now() - t) / 1000) });
   a.child.kill('SIGKILL');
   step('agent killed', true);
   const before = a.address;
   a = await again(agent);
   step('restarted with the same address', a.address === before);
-  await client.callTool({ name: 'whoami', arguments: {} }, undefined, wait);
-  step('same client session still answered', true);
+  const last = JSON.parse((await client.callTool({ name: 'whoami', arguments: {} }, undefined, wait)).content[0].text);
+  step('same MCP session, calls counted by the server', last.callsInThisSession);
   await client.close();
-  code = a.address === before ? 0 : 1;
+  code = a.address === before && last.callsInThisSession === 2 && big.length === 200_000 ? 0 : 1;
 } catch (e) { step('failed', String(e.message).slice(0, 300)); }
 for (const c of children) c.kill('SIGKILL');
 http.close();

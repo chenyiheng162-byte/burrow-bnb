@@ -8,12 +8,23 @@ export function dropProxyVariables(env) {
   return set;
 }
 
+// A process started by another Burrow process ends with it. Otherwise, if the outer one is killed hard, the
+// inner one lives on unseen and keeps the agent's address busy.
+export const childEnv = (env = process.env) => ({ ...env, BURROW_PARENT: String(process.pid) });
+export function endWithParent(end, everyMs = 1000) {
+  const parent = Number(process.env.BURROW_PARENT);
+  delete process.env.BURROW_PARENT; // not for the programs this one starts
+  if (!parent) return;
+  const timer = setInterval(() => { if (process.ppid !== parent) { clearInterval(timer); end(); } }, everyMs);
+  timer.unref();
+}
+
 export async function withoutProxy() {
-  const env = { ...process.env };
+  const env = childEnv();
   const set = dropProxyVariables(env);
   if (!set.length) return;
   process.stderr.write(`ignoring ${set.join(', ')}\n`);
   const child = spawn(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env });
-  for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => child.kill(s));
+  for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => child.kill('SIGTERM')); // twice is harmless
   process.exit(await new Promise((r) => child.once('exit', (code) => r(code ?? 1))));
 }

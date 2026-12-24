@@ -18,12 +18,12 @@ const kind = (t) => (t === 'unknown' ? 'never connected' : t.startsWith('validat
 const out = [
   `Runs: ${runs.length}. Calls through Burrow: ${samples.filter((s) => s.route === 'burrow' && s.ok).length} answered of ${samples.filter((s) => s.route === 'burrow').length}.`,
   '',
-  '| What the agent was asked | Direct, median | Burrow, median | Burrow, 95th percentile | Burrow, answered |',
+  '| What the agent was asked | Direct, median | Burrow, median | Burrow, slowest answer | Burrow, answered |',
   '|---|---|---|---|---|',
   ...flows.map((flow) => {
     const of = (route) => samples.filter((s) => s.route === route && s.flow === flow);
     const ms = (route) => of(route).filter((s) => s.ok).map((s) => s.ms);
-    return `| ${flow} | ${secs(rank(ms('direct'), 0.5))} | ${secs(rank(ms('burrow'), 0.5))} | ${secs(rank(ms('burrow'), 0.95))} | ${ms('burrow').length} of ${of('burrow').length} |`;
+    return `| ${flow} | ${secs(rank(ms('direct'), 0.5))} | ${secs(rank(ms('burrow'), 0.5))} | ${secs(rank(ms('burrow'), 1))} | ${ms('burrow').length} of ${of('burrow').length} |`;
   }),
   '',
   '| Raw file | Agent up after | Caller joined after | Agent process: TCP connections opened | Agent: clearnet attempts refused | Agent: listening sockets | Caller process, after the direct baseline |',

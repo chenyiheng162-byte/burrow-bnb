@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createMixRpc } from '../src/transport.mjs';
 import { createExit, openWorkingExit } from '../src/exit.mjs';
 
 const silent = () => new Promise(() => {});
@@ -90,4 +91,23 @@ test('it gives up after the last exit', async () => {
   const { load, seen } = copies(...Array(9).fill('down'));
   await assert.rejects(openWorkingExit(load, { every: 5, ms: 10 }), /no working Nym exit/);
   assert.equal(seen.loaded, 5);
+});
+
+test('waiting for a new exit does not use up the attempts of a question, and the question has one limit in all', async () => {
+  let tries = 0;
+  const fetch = async () => { if (++tries === 1) await new Promise((r) => setTimeout(r, 60)); if (tries < 3) throw new Error('gone'); return Response.json({ jsonrpc: '2.0', id: 1, result: '0x1' }); };
+  const rpc = (totalMs) => createMixRpc({ endpoints: ['https://a.example', 'https://b.example'], fetch, attempts: 6, timeoutMs: 1000, totalMs });
+  assert.equal(await rpc(1000).request({ method: 'eth_chainId' }), '0x1');
+  tries = -100;
+  const slow = createMixRpc({ endpoints: ['https://a.example'], fetch: () => new Promise(() => {}), attempts: 6, timeoutMs: 1000, totalMs: 40 });
+  await assert.rejects(slow.request({ method: 'eth_chainId' }), /1 mixnet attempts failed/);
+});
+
+test('an exit that died while nobody asked is replaced before the next question', async () => {
+  let opened = 0;
+  const f = createExit({ limit: 1, timeoutMs: 20, keepMs: 15, open: async (n) => { opened++; return n === 0 ? () => new Promise(() => {}) : async () => Response.json({ result: '0x38' }); } });
+  await new Promise((r) => setTimeout(r, 200));
+  f.stop();
+  assert.equal(opened, 2);
+  assert.equal((await f('https://x.example')).status, 200);
 });

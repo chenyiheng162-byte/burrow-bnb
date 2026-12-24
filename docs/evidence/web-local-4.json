@@ -1,0 +1,127 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 5.1 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141272508: 18,150,243.6195 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false
+ },
+ "visits": [
+  {
+   "at": "2026-12-24T20:22:53.815Z",
+   "load": 37.2,
+   "agentUpMs": 8804,
+   "answerMs": 13048,
+   "first": "answered",
+   "firstText": "Answer after 4.2 s: You are TRimKBEKjmKdz9mkQxWEM. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 18899,
+   "outcome": "answered",
+   "text": "Answer after 18.9 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279993: 18,150,244.6007 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "TRimKBEKjmKdz9mkQxWEM",
+     "received": "{\"v\":1,\"id\":\"399a9b281ab5ea69ab7ed175ee5b9ef8\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "TRimKBEKjmKdz9mkQxWEM",
+     "received": "{\"v\":1,\"id\":\"7299899298d4eecd7ce5bb0f9682e0fd\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:23:40.775Z",
+   "load": 34.9,
+   "agentUpMs": 8520,
+   "answerMs": 9739,
+   "first": "answered",
+   "firstText": "Answer after 2.8 s: You are 4FAHxdZMhFsn9QDHZcuwyf. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 20553,
+   "outcome": "answered",
+   "text": "Answer after 20.4 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141280093: 18,150,244.6096 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "4FAHxdZMhFsn9QDHZcuwyf",
+     "received": "{\"v\":1,\"id\":\"72b2e31b21aeb1ccb684affc63ff6d24\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "4FAHxdZMhFsn9QDHZcuwyf",
+     "received": "{\"v\":1,\"id\":\"fcb6fa1e45f9efbf23c04868d289c805\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:24:25.760Z",
+   "load": 30,
+   "agentUpMs": 9128,
+   "answerMs": 13134,
+   "first": "answered",
+   "firstText": "Answer after 3.5 s: You are MZdM6T8ahzz8dRaKpNfG3B. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 6382,
+   "outcome": "answered",
+   "text": "Answer after 6.4 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141280167: 18,150,244.6169 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "MZdM6T8ahzz8dRaKpNfG3B",
+     "received": "{\"v\":1,\"id\":\"a7111a20d8780d47049ef691b08bcb2e\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "MZdM6T8ahzz8dRaKpNfG3B",
+     "received": "{\"v\":1,\"id\":\"10e14c1549b51f7ab9869ced700bd8d3\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:24:59.031Z",
+   "load": 27.9,
+   "agentUpMs": 7134,
+   "answerMs": 11428,
+   "first": "answered",
+   "firstText": "Answer after 3.8 s: You are 3tMT3AVnLJjaSb449HGrtW. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 18338,
+   "outcome": "answered",
+   "text": "Answer after 18.1 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141280260: 18,150,244.6261 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "3tMT3AVnLJjaSb449HGrtW",
+     "received": "{\"v\":1,\"id\":\"72e393729ed2d23ded3e031adff1d81a\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "3tMT3AVnLJjaSb449HGrtW",
+     "received": "{\"v\":1,\"id\":\"c1439d6129aeec8def953ab60e82e87d\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:25:41.472Z",
+   "load": 29,
+   "agentUpMs": 8506,
+   "answerMs": 13087,
+   "first": "answered",
+   "firstText": "Answer after 4.2 s: You are CuK4bKE8RS5nGE6aLJSY7m. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 17217,
+   "outcome": "answered",
+   "text": "Answer after 17.2 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141280361: 18,150,244.6364 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "CuK4bKE8RS5nGE6aLJSY7m",
+     "received": "{\"v\":1,\"id\":\"e5db0c4cd3981a1d7786891f82b52bb8\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "CuK4bKE8RS5nGE6aLJSY7m",
+     "received": "{\"v\":1,\"id\":\"ff933b13cdd8ff87b2372f88b676f7ac\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  }
+ ]
+}

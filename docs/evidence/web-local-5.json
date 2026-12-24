@@ -1,0 +1,105 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false
+ },
+ "visits": [
+  {
+   "at": "2026-12-24T20:57:58.780Z",
+   "load": 30.1,
+   "agentUpMs": 8272,
+   "answerMs": 12663,
+   "first": "answered",
+   "firstText": "Answer after 4.0 s: You are SAFkek9Fotu2RVanJ8hRTy. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 10651,
+   "outcome": "answered",
+   "text": "Answer after 10.9 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141284651: 18,150,245.1366 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "SAFkek9Fotu2RVanJ8hRTy",
+     "received": "{\"v\":1,\"id\":\"d0eb479d216f7a81e4ca0c532160f3fa\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "SAFkek9Fotu2RVanJ8hRTy",
+     "received": "{\"v\":1,\"id\":\"f6183b0f068b4547293f84b9ffac4c90\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:58:37.366Z",
+   "load": 29.3,
+   "agentUpMs": 9594,
+   "answerMs": 13439,
+   "first": "answered",
+   "firstText": "Answer after 5.0 s: You are 78FakRbmctoK6cpq6iNKeG. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 10565,
+   "outcome": "answered",
+   "text": "Answer after 10.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141284741: 18,150,245.1435 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "78FakRbmctoK6cpq6iNKeG",
+     "received": "{\"v\":1,\"id\":\"8c250b1d0a6f1563d9e5cad006f25320\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "78FakRbmctoK6cpq6iNKeG",
+     "received": "{\"v\":1,\"id\":\"3e0644b11bc17c69f33a687c04f39882\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T20:59:18.298Z",
+   "load": 29.5,
+   "agentUpMs": 8615,
+   "answerMs": 13336,
+   "first": "answered",
+   "firstText": "Answer after 4.7 s: You are UiNUBswCu6Hj6P1p2xoMr9. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 15677,
+   "outcome": "answered",
+   "text": "Answer after 15.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141284844: 18,150,245.1517 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "UiNUBswCu6Hj6P1p2xoMr9",
+     "received": "{\"v\":1,\"id\":\"63383cf86c426850feeab493b1e0107e\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "UiNUBswCu6Hj6P1p2xoMr9",
+     "received": "{\"v\":1,\"id\":\"a9ac1c59c4f5fe38494f2d5dd67a8e52\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-24T21:00:04.217Z",
+   "load": 29.8,
+   "agentUpMs": 8525,
+   "answerMs": 12500,
+   "first": "answered",
+   "firstText": "Answer after 4.1 s: You are NGw9poNxuAZsahGJWVBGSs. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 14499,
+   "outcome": "answered",
+   "text": "Answer after 14.6 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141284943: 18,150,245.1615 BNB, 315,653.1157 USDT, 2,058.6803 USDC.",
+   "agentSaw": [
+    {
+     "tag": "NGw9poNxuAZsahGJWVBGSs",
+     "received": "{\"v\":1,\"id\":\"3684ce52c040d9f4607a8ad60d55f228\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "NGw9poNxuAZsahGJWVBGSs",
+     "received": "{\"v\":1,\"id\":\"e094f8ed13acf63a96ba864e4b926e46\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  }
+ ]
+}

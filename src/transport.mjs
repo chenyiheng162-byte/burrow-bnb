@@ -20,7 +20,7 @@ export const ALLOWED_METHODS = new Set([
   'eth_getBlockByNumber', 'eth_getBlockByHash', 'eth_sendRawTransaction', 'net_version', 'web3_clientVersion',
 ]);
 
-export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_000, onAttempt }) {
+export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_000, totalMs = Infinity, onAttempt }) {
   if (typeof fetch !== 'function') throw new TypeError('createMixRpc: pass the mixnet fetch explicitly');
   if (!endpoints?.length) throw new TypeError('createMixRpc: no endpoints');
   for (const e of endpoints) {
@@ -34,7 +34,8 @@ export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_00
   async function request({ method, params = [] }) {
     if (!ALLOWED_METHODS.has(method)) throw Object.assign(new MixRouteError(`method not allowed: ${method}`, []), { code: -32601 });
     const log = [];
-    for (let i = 0; i < attempts; i++) {
+    const end = Date.now() + totalMs;
+    for (let i = 0; i < attempts && Date.now() < end; i++) {
       const url = endpoints[next % endpoints.length];
       const started = Date.now();
       let body;
@@ -43,7 +44,7 @@ export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_00
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
-        }), timeoutMs);
+        }), Math.min(timeoutMs, end - Date.now()));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         body = await res.json();
         if (!body || (body.result === undefined && !body.error)) throw new Error('not a JSON-RPC reply');
@@ -72,7 +73,7 @@ export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_00
       }
       return body.result;
     }
-    throw new MixRouteError(`${method}: ${attempts} mixnet attempts failed; nothing was sent in clear`, log);
+    throw new MixRouteError(`${method}: ${log.length} mixnet attempts failed; nothing was sent in clear`, log);
   }
 
   return { request };

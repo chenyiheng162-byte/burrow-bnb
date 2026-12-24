@@ -26,6 +26,7 @@ Nothing falls back to clearnet when the mixnet fails. The call fails.
 
 - **Node.** [`src/guard.mjs`](../src/guard.mjs) is armed first. It allows the Nym API and the host and port of each entry gateway the API lists. `npm test` checks that a direct IP connection, `fetch` to a BNB node, a gateway host on another port, another loopback port, a Unix socket, a listening port and a child process are all refused. During development it also stopped a request that a proxy variable had redirected to a local proxy; Burrow now drops those variables.
 - **Browser.** The page's Content-Security-Policy does not list any BNB Chain host. It has to allow `wss:` in general because gateways are chosen at run time, so a deliberately written WebSocket to elsewhere would get out.
+- **From outside.** `scripts/syscall-check.mjs` runs the agent under `strace` on Linux and compares every address it asked the operating system to reach, native code included, with the Nym API and the gateways that API lists. It is a step of the `live` workflow and has not been run yet; its parser is tested offline.
 - **Limits.** The connection counts below come from Node's own socket events for the main thread, not from a packet capture.
 
 ## Measurements
@@ -33,22 +34,24 @@ Nothing falls back to clearnet when the mixnet fails. The call fails.
 One round asks the agent five things in turn. Agent and caller are separate processes, each with its own Nym identity. "Direct" does the same work without the mixnet. "Burrow" is the whole trip: caller, mixnet, agent, exit, BNB Chain and back. A call is given up after 180 s. A question the agent answers without going outside is the first row.
 
 <!-- measured:start -->
-Runs: 2. Calls through Burrow: 17 answered of 20.
+Runs: 4. Calls through Burrow: 57 answered of 60.
 
-| What the agent was asked | Direct, median | Burrow, median | Burrow, 95th percentile | Burrow, answered |
+| What the agent was asked | Direct, median | Burrow, median | Burrow, slowest answer | Burrow, answered |
 |---|---|---|---|---|
-| wallet_status on BSC | 0.2 s | 5.1 s | 82.3 s | 4 of 4 |
-| tx_status on BSC testnet | 0.2 s | 5.7 s | 18.2 s | 3 of 4 |
-| find_agent on BSC (ERC-8004) | 0.2 s | 10.2 s | 10.5 s | 3 of 4 |
-| exit_ip (api.ipify.org) | 0.3 s | 4.3 s | 12.7 s | 3 of 4 |
-| agent ping (never leaves the mixnet) | - | 3.3 s | 5.6 s | 4 of 4 |
+| wallet_status on BSC | 0.2 s | 5.1 s | 82.3 s | 12 of 12 |
+| tx_status on BSC testnet | 0.2 s | 4.1 s | 18.2 s | 11 of 12 |
+| find_agent on BSC (ERC-8004) | 0.2 s | 8.8 s | 15.4 s | 11 of 12 |
+| exit_ip (api.ipify.org) | 0.2 s | 4.3 s | 12.7 s | 11 of 12 |
+| agent ping (never leaves the mixnet) | - | 2.4 s | 8.5 s | 12 of 12 |
 
 | Raw file | Agent up after | Caller joined after | Agent process: TCP connections opened | Agent: clearnet attempts refused | Agent: listening sockets | Caller process, after the direct baseline |
 |---|---|---|---|---|---|---|
 | live-local-1.json | 5.8 s | 5.4 s | Nym API (4), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
 | live-local-2.json | 6.3 s | 5.2 s | Nym API (92), Nym entry gateway (35), never connected (1) | 0 | 0 | Nym API (6), Nym entry gateway (2) |
+| live-local-3.json | 6.0 s | 8.0 s | Nym API (4), Nym entry gateway (7) | 0 | 0 | Nym API (3), Nym entry gateway (3) |
+| live-local-4.json | 6.2 s | 5.3 s | Nym API (3), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
 
-Web page, two separate browser profiles, two questions each. "What do you know about me" stays inside the mixnet: 6 answered of 6 visits. A BSC wallet read through an exit: 4 of 6.
+Web page, two separate browser profiles, two questions each. "What do you know about me" stays inside the mixnet: 17 answered of 17 visits. A BSC wallet read through an exit: 15 of 17.
 
 | Raw file | Agent tab up after | First answer after, with joining the mixnet | Wallet answer after | Wallet read | Caller's Nym address found in what the agent received |
 |---|---|---|---|---|---|
@@ -58,14 +61,38 @@ Web page, two separate browser profiles, two questions each. "What do you know a
 | web-local-2.json | 10.0 s | 13.7 s | 17.1 s | answered | no |
 | web-local-2.json | 9.0 s | 12.1 s | 43.0 s | answered | no |
 | web-local-2.json | 8.0 s | 13.4 s | 133.0 s | no answer | no |
+| web-local-3.json | 8.8 s | 13.9 s | 7.0 s | answered | no |
+| web-local-3.json | 10.3 s | 97.6 s | 152.4 s | answered | no |
+| web-local-4.json | 8.8 s | 13.0 s | 18.9 s | answered | no |
+| web-local-4.json | 8.5 s | 9.7 s | 20.6 s | answered | no |
+| web-local-4.json | 9.1 s | 13.1 s | 6.4 s | answered | no |
+| web-local-4.json | 7.1 s | 11.4 s | 18.3 s | answered | no |
+| web-local-4.json | 8.5 s | 13.1 s | 17.2 s | answered | no |
+| web-local-5.json | 8.3 s | 12.7 s | 10.7 s | answered | no |
+| web-local-5.json | 9.6 s | 13.4 s | 10.6 s | answered | no |
+| web-local-5.json | 8.6 s | 13.3 s | 15.7 s | answered | no |
+| web-local-5.json | 8.5 s | 12.5 s | 14.5 s | answered | no |
 <!-- measured:end -->
 
 How to read it:
 
 - **Only one machine so far.** All of this is from one busy laptop with a commercial VPN and a load average of 30 to 45, where long-running background jobs are given low priority by a local script. That may slow the mixnet client; we did not separate it from the network. The `live` workflow for clean machines is in the repository and has not been run yet.
-- The two runs are very different: `live-local-1` answered everything, and `live-local-2`, 16 minutes later, met one exit after another that did not work and was stopped after its first saved round. Between them the way of opening exits changed from two at a time with a 40 s limit to the one described in the README. `web-local-1` is from before that change and `web-local-2` from after it.
+- The runs are very different: `live-local-1` answered everything, and `live-local-2`, 16 minutes later, met one exit after another that did not work and was stopped after its first saved round. Between them the way of opening exits changed from two at a time with a 40 s limit to the one described in the README. `web-local-1` is from before that change and `web-local-2` from after it.
+- `live-local-3`, `web-local-3` and later are from after a second fix. Until then a question gave up after three tries of 45 s, and waiting for a new exit used up those tries. Now it goes on for up to 165 s in all. In `web-local-3` one wallet answer arrived after 152 s that would have been an error before. These runs also met better exits, so the numbers do not show how much the fix is worth.
+- That same visit needed 98 s for its first answer, which uses no exit. The caller had sent its question four times. We do not know which hop was slow.
 - One more run, started at 19:20 with the first version, was stopped after three questions because no exit worked for five minutes ([log](evidence/stopped-run-1920.txt)). Several shorter runs before the guard and exit handling took their present form were development runs and are not counted; they too had stretches with no working exit.
-- In both runs the question that stays inside the mixnet was answered, also while no exit worked.
+- `live-local-4` and `web-local-5` ran on the code as published, which also tries out an idle exit every 90 s.
+- In all runs the question that stays inside the mixnet was answered, also while no exit worked.
+
+### An agent tab in the background
+
+Whoever opens the caller page in a new tab puts the agent's tab in the background, where Chrome slows timers, and Nym's client paces its packets with timers. One visit per version, with the caller asking after more than six minutes ([log](evidence/background-tab.txt)):
+
+| Version | "What do you know about me" | Wallet |
+|---|---|---|
+| the browser's own timers | 109 s, then three times no answer in 180 s | no answer in 180 s |
+| timers moved into a worker | 4.0, 2.2, 1.9, 1.8 s | failed, no working exit in time |
+| and an idle exit tried out every 90 s | 5.9, 2.5, 1.8, 1.5 s | 5.0 s |
 
 Recompute the tables with `node scripts/report.mjs --write`. Measure again with `node scripts/measure.mjs 5 docs/evidence/live-<name>.json`, or start the `live` workflow on GitHub, which uses clean machines and prints unmasked IP addresses because they belong to the runner.
 
@@ -75,17 +102,21 @@ Recompute the tables with `node scripts/report.mjs --write`. Measure again with 
 
 ## Ordinary MCP client and server
 
-[`scripts/mcp-check.mjs`](../scripts/mcp-check.mjs), 2026-12-24 19:42 UTC. The client and server are the official SDK's. Seconds are counted from the start of the run ([raw](evidence/mcp-check-2026-12-24.json)).
+[`scripts/mcp-check.mjs`](../scripts/mcp-check.mjs), 2026-12-24 20:10 UTC. The client and server are the official SDK's; the server keeps state per MCP session and was started with two of its three tools opened. Seconds are counted from the start of the run ([raw](evidence/mcp-check-2026-12-24.json)).
 
 | Seconds | Step | Result |
 |---|---|---|
-| 8 | agent address | `nym:7wBiLkGbLUc9maWg8EEbtRX3brBCzLRyoZmoqteWXHei.BTEbNt51jdw...` |
-| 19 | client connected to | `{"name": "plain-server", "version": "1.0.0"}` |
-| 28 | tools | `["whoami"]` |
-| 36 | whoami | `{"connectionFrom": "127.0.0.1", "headers": ["accept", "accep...` |
-| 36 | agent killed | `true` |
-| 42 | restarted with the same address | `true` |
-| 49 | same client session still answered | `true` |
+| 7 | agent address | `nym:5xkHxeGTQi4H2DPDWrcmPRKwS8D8LWjXV27chFA81z1X.GjmSPnQbD8nr...` |
+| 17 | client connected to | `plain-server` 1.0.0 |
+| 19 | tools | `whoami`, `repeat`; the third tool is not listed |
+| 21 | whoami | `connectionFrom` 127.0.0.1, `callsInThisSession` 1 |
+| 23 | calling the third tool | refused: not open to callers of this agent |
+| 39 | 50 KB sent, 200 KB back | complete, 16 s |
+| 39 | agent killed (SIGKILL) | |
+| 43 | started again | same address |
+| 46 | whoami, same client | `callsInThisSession` 2 |
+
+An earlier version of this check killed only an outer process on this machine, so the old agent lived on and the gateway refused the new one ("already an open connection"). Burrow's inner processes now end with the outer one, and a restarted agent waits for the gateway instead of advising a new address.
 
 ## ERC-8004
 

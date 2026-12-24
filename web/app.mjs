@@ -1,3 +1,4 @@
+import './clock.mjs';
 import qrcode from 'qrcode-generator';
 import { ADDRESS, gatewayOf, loadWasm, openNymNode } from '../src/nymnode.mjs';
 import { createAnswerer, createCaller } from '../src/wire.mjs';
@@ -26,6 +27,7 @@ const TOOLS = {
 let target; // the agent's Nym address
 let caller; // promise of the calling end
 let callerAddress;
+let lastSent; // the message as this page sent it
 const seenByAgent = []; // filled only when the agent runs in this tab
 
 // An agent keeps its address when its tab is reloaded. A caller is somebody new every time.
@@ -60,7 +62,7 @@ function openCaller() {
     let c;
     const node = await join('caller', (bytes) => c.onMessage(bytes));
     callerAddress = node.address;
-    c = createCaller({ ask: (bytes) => node.ask(bytes, target), onSend: (n) => { if (n > 1) box('call-status', 'busy', `No answer yet, sending the same question again (${n}).`); } });
+    c = createCaller({ ask: (bytes) => node.ask(bytes, target), onSend: (n, bytes) => { lastSent = new TextDecoder().decode(bytes); if (n > 1) box('call-status', 'busy', `No answer yet, sending the same question again (${n}).${$('tool').value === 'me' ? '' : ' The way out to BNB Chain is slow right now; this can take up to three minutes.'}`); } });
     return c;
   })();
   caller.catch(() => { caller = undefined; }); // let the next press try again
@@ -74,6 +76,20 @@ async function callTool(name, args) {
   const text = m?.error?.message ?? m?.result?.content?.[0]?.text ?? '';
   if (m?.error || m?.result?.isError) throw new Error(`The agent answered with an error: ${text}`);
   return { text, ms: Date.now() - started };
+}
+
+// The answers are JSON for programs; this is the same thing for people. Text from the agent is only ever shown as text.
+const amount = (s) => Number(s).toLocaleString('en-US', { maximumFractionDigits: 4 });
+function readable(name, text) {
+  try {
+    const a = JSON.parse(text);
+    if (name === 'who_am_i') return `You are ${a.you_are}. That is a random tag, and with your message it is all I received.`;
+    if (name === 'wallet_status') return `${a.address} on ${a.chain === 'bsc' ? 'BSC' : a.chain}, block ${a.block}: ${[['BNB', a.native], ...Object.entries(a.tokens)].map(([k, v]) => `${amount(v)} ${k}`).join(', ')}.`;
+    if (name === 'tx_status') return a.found ? `In block ${a.block}, ${a.success ? 'succeeded' : 'failed'}.` : 'Not found on that chain.';
+    if (name === 'exit_ip') return `The outside world sees ${a.ip} when I ask. That is a Nym exit.`;
+    if (name === 'find_agent') return `Agent ${a.agentId}, "${a.name}", owner ${a.owner}. ${a.address ? `Nym address ${a.address}.` : 'It has no Nym address.'}`;
+  } catch { /* shown as it came */ }
+  return text;
 }
 
 function showCaller(address, note) {
@@ -113,10 +129,11 @@ $('start').onclick = async () => {
     answer = createAnswerer({
       reply: (bytes, tag) => node.reply(bytes, tag),
       log: (e) => log(`agent: ${e.event} caller ${e.caller}${e.ms === undefined ? '' : ` in ${secs(e.ms)}`}`),
-      handle: (body, { caller: tag }) => {
-        seenByAgent.push({ tag, asked: `${body?.params?.name ?? body?.method} ${JSON.stringify(body?.params?.arguments ?? {})}` });
+      handle: (body, from) => {
+        const tag = from.caller;
+        seenByAgent.push({ tag, received: from.received });
         box('status', 'ok', `Agent is up. Questions received: ${seenByAgent.length}. Last caller: ${tag} (a random tag, not an address).`);
-        return mcp(body, { caller: tag });
+        return mcp(body, from);
       },
     });
     box('status', 'ok', `Agent is up after ${secs(Date.now() - started)}. It has a Nym address and no URL. Keep this tab open.`);
@@ -158,12 +175,12 @@ $('ask').onsubmit = async (ev) => {
     const before = seenByAgent.length;
     const { text, ms } = await callTool(t.name, t.args($('arg').value.trim()));
     const next = t.name !== 'who_am_i' ? '' : /still opening/.test(text) ? ' Its way out to BNB Chain is still opening; ask for a wallet in a minute.' : ' Now ask it to read a BNB Chain wallet.';
-    box('call-status', 'ok', `Answer after ${secs(ms)}: ${text}${next}`);
+    box('call-status', 'ok', `Answer after ${secs(ms)}: ${readable(t.name, text)}${next}`);
     const seen = seenByAgent[before];
     showLearned({
-      kind: seen ? 'Live, from this tab. Both ends run here, so they share one device.' : 'Live. The agent runs somewhere else; the left side is what our agent code receives.',
-      agent: [['Who called', seen ? seen.tag : 'a random tag'], ['Question', seen ? seen.asked : `${t.name} ${JSON.stringify(t.args($('arg').value.trim()))}`], ['Caller IP', 'not in the message'], ['Caller Nym address', 'not in the message']],
-      call: [['Agent address', `nym:${target}`], ['Answer', text], ['Agent IP', 'not in the message'], ['Round trip', secs(ms)]],
+      kind: seen ? 'Live, from this tab. Both ends run here, so they share one device.' : 'Live. The agent runs somewhere else, so the left side shows the message this page sent it.',
+      agent: [['Who called', seen ? seen.tag : t.name === 'who_am_i' ? JSON.parse(text).you_are : 'the same random tag'], ['The whole message', seen ? seen.received : lastSent]],
+      call: [['Agent address', `nym:${target}`], ['The whole answer', text], ['Round trip', secs(ms)]],
     });
   } catch (e) {
     box('call-status', 'fail', short(e));
@@ -174,13 +191,13 @@ $('replay').onclick = async () => {
   const r = await fetch('recording.json').then((x) => x.json());
   box('status', 'busy', `Recording of ${r.at}. The agent joined the mixnet in ${secs(r.agentJoinMs)}.`);
   await new Promise((x) => setTimeout(x, 1200));
-  box('status', 'busy', `Recording. A caller asked: ${r.asked}`);
+  box('status', 'busy', 'Recording. A caller asked for the balances of a BSC wallet.');
   await new Promise((x) => setTimeout(x, 1500));
-  box('status', 'ok', `Recording. The answer came back after ${secs(r.roundTripMs)}.`);
+  box('status', 'ok', `Recording. Answer after ${secs(r.roundTripMs)}: ${readable('wallet_status', r.answer)}`);
   showLearned({
     kind: `Recorded ${r.at} on the live Nym mixnet with ${r.how}. Nothing is being sent now.`,
-    agent: [['Who called', r.tag], ['Question', r.asked], ['Caller IP', 'not in the message'], ['Caller Nym address', 'not in the message']],
-    call: [['Agent address', `nym:${r.agentAddress}`], ['Answer', r.answer], ['Agent IP', 'not in the message'], ['Round trip', secs(r.roundTripMs)]],
+    agent: [['Who called', r.tag], ['The whole message', r.received]],
+    call: [['Agent address', `nym:${r.agentAddress}`], ['The whole answer', r.answer], ['Round trip', secs(r.roundTripMs)]],
   });
 };
 

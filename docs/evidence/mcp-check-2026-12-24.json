@@ -1,14 +1,14 @@
 {
- "at": "2026-12-24T19:42:19.739Z",
+ "at": "2026-12-24T20:10:34.615Z",
  "node": "v26.15.1",
  "steps": [
   {
-   "s": 8,
+   "s": 7,
    "name": "agent address",
-   "value": "nym:7wBiLkGbLUc9maWg8EEbtRX3brBCzLRyoZmoqteWXHei.BTEbNt51jdweF3mWwrUS7cy8SX94kmCq63Xmp1GGvKiv@EAauW1yXKKhmPHupHuKon47EiiGkXsDsAeNMBrCT6Hsg"
+   "value": "nym:5xkHxeGTQi4H2DPDWrcmPRKwS8D8LWjXV27chFA81z1X.GjmSPnQbD8nrZFvVC9b4JAkgmukPfiyKRNRvLeRafd6d@B5JEJ2ehvyPYv7PGcfXmB1P923i7C6waxJuiZ8rGjoKR"
   },
   {
-   "s": 19,
+   "s": 17,
    "name": "client connected to",
    "value": {
     "name": "plain-server",
@@ -16,14 +16,15 @@
    }
   },
   {
-   "s": 28,
+   "s": 19,
    "name": "tools",
    "value": [
-    "whoami"
+    "whoami",
+    "repeat"
    ]
   },
   {
-   "s": 36,
+   "s": 21,
    "name": "whoami",
    "value": {
     "connectionFrom": "127.0.0.1",
@@ -35,25 +36,40 @@
      "content-length",
      "content-type",
      "host",
+     "mcp-session-id",
      "sec-fetch-mode",
      "user-agent"
-    ]
+    ],
+    "callsInThisSession": 1
    }
   },
   {
-   "s": 36,
+   "s": 23,
+   "name": "a tool that was not opened",
+   "value": "refused: MCP error -32601: not open to callers of this agent"
+  },
+  {
+   "s": 39,
+   "name": "50 KB sent, 200 KB back",
+   "value": {
+    "complete": true,
+    "seconds": 16
+   }
+  },
+  {
+   "s": 39,
    "name": "agent killed",
    "value": true
   },
   {
-   "s": 42,
+   "s": 43,
    "name": "restarted with the same address",
    "value": true
   },
   {
-   "s": 49,
-   "name": "same client session still answered",
-   "value": true
+   "s": 46,
+   "name": "same MCP session, calls counted by the server",
+   "value": 2
   }
  ]
 }

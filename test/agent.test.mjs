@@ -62,10 +62,10 @@ test('the built-in agent speaks MCP and only calls out through the fetch it was 
   assert.throws(() => createBnbAgent({}), /mixnet fetch/);
 });
 
-test('who_am_i gives back the tag and nothing else about the caller, without going outside', async () => {
+test('who_am_i gives back the tag and the message as it arrived, without going outside', async () => {
   const fetch = Object.assign(async () => { throw new Error('must not be called'); }, { ready: () => false });
-  const { result } = await createBnbAgent({ fetch })({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'who_am_i' } }, { caller: 'tag1' });
-  assert.deepEqual(result.structuredContent, { you_are: 'tag1', your_ip: 'not in the message', your_nym_address: 'not in the message', bnb_chain_exit: 'still opening' });
+  const { result } = await createBnbAgent({ fetch })({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'who_am_i' } }, { caller: 'tag1', received: '{"v":1}' });
+  assert.deepEqual(result.structuredContent, { you_are: 'tag1', all_i_received: '{"v":1}', bnb_chain_exit: 'still opening' });
 });
 
 test('bad tool input is refused before anything is sent', async () => {
@@ -87,12 +87,13 @@ test('bad tool input is refused before anything is sent', async () => {
 
 test('forwarding accepts loopback targets only', () => {
   for (const bad of ['http://example.com/mcp', 'https://127.0.0.1/mcp', 'http://127.0.0.1.example.com/', 'http://localhost:3000/', 'http://u:p@127.0.0.1/', 'file:///etc/passwd']) {
-    assert.throws(() => createForwarder(bad), undefined, bad);
+    assert.throws(() => createForwarder(bad, { tools: 'all' }), /--mcp must be|Invalid URL/, bad);
   }
-  createForwarder('http://127.0.0.1:3000/mcp');
+  createForwarder('http://127.0.0.1:3000/mcp', { tools: 'all' });
+  for (const tools of [undefined, [], ['']]) assert.throws(() => createForwarder('http://127.0.0.1:3000/mcp', { tools }), /which tools strangers may call/);
 });
 
-test('forwarding keeps one MCP session per caller and reads event streams', async (t) => {
+test('the MCP session travels with the caller, so a restarted agent goes on with it', async (t) => {
   const got = [];
   let n = 0;
   const s = createServer(async (req, res) => {
@@ -107,10 +108,30 @@ test('forwarding keeps one MCP session per caller and reads event streams', asyn
   }).listen(0, '127.0.0.1');
   t.after(() => s.close());
   await new Promise((r) => s.once('listening', r));
-  const h = createForwarder(`http://127.0.0.1:${s.address().port}/mcp`);
-  assert.deepEqual(await h({ jsonrpc: '2.0', id: 1, method: 'initialize' }, { caller: 'a' }), { jsonrpc: '2.0', id: 1, result: {} });
-  await h({ jsonrpc: '2.0', id: 1, method: 'initialize' }, { caller: 'b' });
-  assert.equal(await h({ jsonrpc: '2.0', method: 'notifications/initialized' }, { caller: 'a' }), null);
-  await h({ jsonrpc: '2.0', id: 2, method: 'ping' }, { caller: 'b' });
+  const url = `http://127.0.0.1:${s.address().port}/mcp`;
+  const a = {}; const b = {};
+  assert.deepEqual(await createForwarder(url, { tools: 'all' })({ jsonrpc: '2.0', id: 1, method: 'initialize' }, a), { jsonrpc: '2.0', id: 1, result: {} });
+  const restarted = createForwarder(url, { tools: 'all' });
+  await restarted({ jsonrpc: '2.0', id: 1, method: 'initialize' }, b);
+  assert.equal(await restarted({ jsonrpc: '2.0', method: 'notifications/initialized' }, a), null);
+  await restarted({ jsonrpc: '2.0', id: 2, method: 'ping' }, b);
   assert.deepEqual(got.slice(2), [['notifications/initialized', 's1'], ['ping', 's2']]);
+});
+
+test('only the named tools of a forwarded server can be seen or called', async () => {
+  const sent = [];
+  const fetch = async (_u, { body }) => {
+    const m = JSON.parse(body);
+    sent.push(m.method);
+    return new Response(JSON.stringify({ jsonrpc: '2.0', id: m.id, result: { tools: [{ name: 'quote' }, { name: 'withdraw' }] } }), { headers: { 'content-type': 'application/json' } });
+  };
+  const h = createForwarder('http://127.0.0.1:3000/mcp', { tools: ['quote'], fetch });
+  const ask = (method, params) => h({ jsonrpc: '2.0', id: 1, method, params }, {});
+  assert.deepEqual((await ask('tools/list')).result.tools, [{ name: 'quote' }]);
+  assert.ok((await ask('tools/call', { name: 'quote' })).result);
+  for (const [method, params] of [['tools/call', { name: 'withdraw' }], ['tools/call', { name: ['quote'] }], ['tools/call'], ['resources/list'], ['prompts/list']]) {
+    assert.equal((await ask(method, params)).error.code, -32601, method);
+  }
+  assert.equal((await h([{ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'withdraw' } }], {})).error.code, -32600);
+  assert.deepEqual(sent, ['tools/list', 'tools/call']);
 });

@@ -57,6 +57,7 @@
 <div><h3>The agent saw</h3><dl id="agent-saw"></dl></div>
 <div><h3>The caller saw</h3><dl id="caller-saw"></dl></div>
 </div>
+<p class="note after">Nym's client gives our code the tag and the text, nothing else. Look for an IP address in either message: there is none.</p>
 </section>
 
 <section aria-labelledby="checks-title">
@@ -76,7 +77,7 @@
 <li>A caller sends a question with single use reply blocks. The agent can answer with them, but cannot read where they lead.</li>
 <li>When the agent needs BNB Chain data, that request leaves through a Nym exit. The RPC node sees the exit's IP.</li>
 </ol>
-<p>On your own machine, <code>burrow serve --mcp http://127.0.0.1:3000/mcp</code> does this for an MCP server you already have.</p>
+<p>On your own machine, <code>burrow serve --mcp http://127.0.0.1:3000/mcp --tools quote,status</code> does this for an MCP server you already have. Callers can use only the tools you name.</p>
 <h3>What it does not hide</h3>
 <ul>
 <li>Within one page visit the agent can tell that calls come from the same caller.</li>

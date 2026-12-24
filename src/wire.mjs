@@ -1,6 +1,7 @@
 // The small request/answer protocol between a caller and an agent. Mixnet messages
 // can be slow, lost or arrive twice, so a caller repeats the same request id and
-// the agent runs each id once and repeats the stored answer.
+// the agent runs each id once and repeats the stored answer. `session` is text the agent asked
+// the caller to bring back; the caller keeps it, so it survives a restart of the agent.
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 export const LIMITS = { request: 64 * 1024, answer: 256 * 1024 };
@@ -15,7 +16,10 @@ export function unpack(bytes, limit) {
   } catch { return null; }
 }
 
-// Agent side. handle(body, { caller }) answers one request.
+const sessionText = (s) => (typeof s === 'string' && /^[\x21-\x7e]{1,256}$/.test(s) ? s : undefined);
+
+// Agent side. handle(body, from) answers one request. `from` is { caller, received, session }: the
+// sender tag, the message exactly as it arrived, and the session, which handle may set.
 export function createAnswerer({ handle, reply, log = () => {}, concurrency = 4, queue = 32, perCaller = 8, remember = 500 }) {
   const answers = new Map(); // caller + id -> { bytes } once done, {} while running
   const active = new Map(); // caller -> running or queued
@@ -49,8 +53,9 @@ export function createAnswerer({ handle, reply, log = () => {}, concurrency = 4,
     active.set(caller, (active.get(caller) ?? 0) + 1);
     waiting.push(async () => {
       const started = Date.now();
+      const from = { caller, received: dec.decode(bytes), session: sessionText(m.session) };
       let out;
-      try { out = pack({ id: m.id, body: await handle(m.body, { caller }) ?? null }); } catch (e) { out = pack({ id: m.id, error: String(e?.message ?? e).slice(0, 500) }); }
+      try { const body = await handle(m.body, from) ?? null; out = pack({ id: m.id, body, session: from.session }); } catch (e) { out = pack({ id: m.id, error: String(e?.message ?? e).slice(0, 500) }); }
       if (out.length > LIMITS.answer) out = pack({ id: m.id, error: 'the answer is too large for the mixnet' });
       slot.bytes = out;
       const left = active.get(caller) - 1;
@@ -65,23 +70,25 @@ export function createAnswerer({ handle, reply, log = () => {}, concurrency = 4,
 // Caller side. ask(bytes) sends to the agent with reply blocks attached.
 export function createCaller({ ask, resendMs = 25_000, timeoutMs = 180_000, onSend = () => {} }) {
   const open = new Map();
+  let session;
   return {
     onMessage(bytes) {
       const m = unpack(bytes, LIMITS.answer);
       const p = m && open.get(m.id); // the id is random and went only to the agent, so a stranger cannot guess it
       if (!p) return;
+      session = sessionText(m.session) ?? session;
       if (typeof m.error === 'string') p.no(new Error(`agent: ${m.error}`)); else p.yes(m.body);
     },
     async call(body) {
       const id = newId();
-      const bytes = pack({ id, body });
+      const bytes = pack({ id, body, session });
       if (bytes.length > LIMITS.request) throw new Error('the request is too large for the mixnet');
       let again; let end;
       try {
         return await new Promise((yes, no) => {
           open.set(id, { yes, no });
           let n = 0;
-          const go = () => { onSend(++n); Promise.resolve(ask(bytes)).catch(() => {}); }; // a failed send is retried by the timer
+          const go = () => { onSend(++n, bytes); Promise.resolve(ask(bytes)).catch(() => {}); }; // a failed send is retried by the timer
           again = setInterval(go, resendMs);
           end = setTimeout(() => no(new Error(`no answer through the mixnet in ${Math.round(timeoutMs / 1000)} s (${n} sends)`)), timeoutMs);
           go();

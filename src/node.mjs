@@ -38,24 +38,56 @@ export function gatewayList(reply) {
   return list;
 }
 
-export async function startNode({ stateFile, onMessage, attempts = 4, log = () => {} }) {
+// The Nym client has no way to say goodbye, so its WebSockets are remembered and closed here.
+const sockets = new Set();
+globalThis.WebSocket = class extends globalThis.WebSocket {
+  constructor(...args) { super(...args); sockets.add(this); this.addEventListener('close', () => sockets.delete(this)); }
+};
+export async function leave(ms = 2000) {
+  await Promise.race([
+    Promise.all([...sockets].map((s) => new Promise((r) => { s.addEventListener('close', r); s.close(); }))),
+    new Promise((r) => setTimeout(r, ms)),
+  ]);
+}
+
+// After a crash the gateway can go on believing that the old connection is alive, and it lets an
+// address in only once. That passes by itself, so it is waited for and is no reason to give up the address.
+const STILL_THERE = /already an open connection/i;
+export async function joinWith(open, { kept = false, attempts = 4, log = () => {}, everyMs = 10_000, patienceMs = 20 * 60_000 } = {}) {
+  const until = Date.now() + patienceMs;
+  let told = false;
+  for (let i = 1; ; ) {
+    try { return await open(); } catch (e) {
+      const why = String(e?.message ?? e).split('\n')[0];
+      if (kept && STILL_THERE.test(why) && Date.now() < until) {
+        if (!told) log('the entry gateway still has a connection for this address. Either another copy is running with the same state file, or the last one ended suddenly; waiting');
+        told = true;
+        await new Promise((r) => setTimeout(r, everyMs));
+        continue;
+      }
+      log(`could not join the mixnet (try ${i} of ${attempts}): ${why}`);
+      if (i++ >= attempts) throw e;
+    }
+  }
+}
+
+export async function startNode({ stateFile, onMessage, log = () => {} }) {
   await loadWasm(readFileSync(createRequire(import.meta.url).resolve('@nymproject/nym-client-wasm/nym_client_wasm_bg.wasm')));
   const kept = stateFile ? await loadState(stateFile) : null;
-  for (let i = 1; ; i++) {
-    // A kept address includes its gateway; a new one picks another gateway each try.
-    const clientId = kept?.clientId ?? `burrow-${crypto.randomUUID()}`;
-    try {
-      const node = await openNymNode({ clientId, gateway: kept && gatewayOf(kept.address), onMessage });
-      if (kept && node.address !== kept.address) throw new Error(`came back as another address, ${node.address}`);
-      if (stateFile && !kept) await saveState(stateFile, clientId, node.address);
-      return { ...node, restored: Boolean(kept) };
-    } catch (e) {
-      log(`could not join the mixnet (try ${i} of ${attempts}): ${String(e?.message ?? e).split('\n')[0]}`);
-      if (i >= attempts) {
-        if (kept) log(`the entry gateway in this address may be gone. If that lasts, move ${stateFile} away to start with a new address, then publish the new card`);
-        throw e;
-      }
-    }
+  let clientId = kept?.clientId;
+  try {
+    const node = await joinWith(async () => {
+      // A kept address includes its gateway; a new one picks another gateway each try.
+      clientId = kept?.clientId ?? `burrow-${crypto.randomUUID()}`;
+      const n = await openNymNode({ clientId, gateway: kept && gatewayOf(kept.address), onMessage });
+      if (kept && n.address !== kept.address) throw new Error(`came back as another address, ${n.address}`);
+      return n;
+    }, { kept: Boolean(kept), log });
+    if (stateFile && !kept) await saveState(stateFile, clientId, node.address);
+    return { ...node, restored: Boolean(kept) };
+  } catch (e) {
+    if (kept) log(`the entry gateway in this address may be gone. If that lasts, move ${stateFile} away to start with a new address, then publish the new card`);
+    throw e;
   }
 }
 

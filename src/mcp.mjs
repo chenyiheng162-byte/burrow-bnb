@@ -4,10 +4,13 @@ import { CHAINS, broadcast, checkTestnetTx, walletStatus } from './bnb.mjs';
 import { lookupAgent } from './registry.mjs';
 import { createMixRpc } from './transport.mjs';
 
+// A caller waits 180 s. The exit has its own limit per request, so a wait for a new exit does not use up an attempt.
+const ANSWER_MS = 165_000;
+
 const chain = { type: 'string', enum: Object.keys(CHAINS), description: 'BNB Chain network' };
 const schema = (properties) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 export const TOOLS = [
-  { name: 'who_am_i', description: 'Everything this agent knows about you. Answered inside the mixnet, so it is the quickest question.', inputSchema: schema({}) },
+  { name: 'who_am_i', description: 'Everything this agent received from you: a random tag and your message, word for word. Answered inside the mixnet, so it is the quickest question.', inputSchema: schema({}) },
   { name: 'wallet_status', description: 'Latest block, BNB balance and (on BSC) USDT and USDC balances of an address.', inputSchema: schema({ chain, address: { type: 'string' } }) },
   { name: 'tx_status', description: 'Whether a transaction is in a block, and whether it succeeded.', inputSchema: schema({ chain, hash: { type: 'string' } }) },
   { name: 'find_agent', description: 'Read an ERC-8004 agent card from the BNB Chain registry.', inputSchema: schema({ chain: { type: 'string', enum: ['bsc', 'bsc-testnet'] }, agent_id: { type: 'string', pattern: '^[0-9]+$' } }) },
@@ -20,11 +23,12 @@ export function createBnbAgent({ fetch, onAttempt }) {
   const rpcs = {};
   const rpc = (name) => {
     if (!Object.hasOwn(CHAINS, name)) throw new Error('unknown chain');
-    return rpcs[name] ??= createMixRpc({ endpoints: CHAINS[name].endpoints, fetch, timeoutMs: 45_000, attempts: 3, onAttempt });
+    return rpcs[name] ??= createMixRpc({ endpoints: CHAINS[name].endpoints, fetch, timeoutMs: ANSWER_MS, totalMs: ANSWER_MS, attempts: 6, onAttempt });
   };
   const run = {
     // `caller` is all that the mixnet hands over: a random tag that stays the same while the caller keeps its identity.
-    who_am_i: async (_a, { caller }) => ({ you_are: caller ?? 'unknown', your_ip: 'not in the message', your_nym_address: 'not in the message', bnb_chain_exit: fetch.ready && !fetch.ready() ? 'still opening' : 'open' }),
+    // `received` is the message itself, so that the answer shows what arrived instead of claiming it.
+    who_am_i: async (_a, { caller, received }) => ({ you_are: caller ?? 'unknown', all_i_received: received ?? 'unknown', bnb_chain_exit: fetch.ready && !fetch.ready() ? 'still opening' : 'open' }),
     wallet_status: (a) => walletStatus(rpc(a.chain), a.chain, a.address),
     async tx_status(a) {
       if (!/^0x[0-9a-fA-F]{64}$/.test(a.hash)) throw new Error('not a transaction hash');

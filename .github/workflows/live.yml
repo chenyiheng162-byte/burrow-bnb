@@ -7,7 +7,7 @@ permissions:
 jobs:
   measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -18,15 +18,24 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
-      - run: node scripts/measure.mjs 5 "live-${{ matrix.part }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Agent and caller, with and without the mixnet
+        timeout-minutes: 25 # keeps every finished round
+        run: node scripts/measure.mjs 5 "live-${{ matrix.part }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
         env:
           SHOW_IP: 1 # a GitHub runner's address, not a person's
-      - run: npm run build && node scripts/web-check.mjs 3 "web-${{ matrix.part }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The web page in two browser profiles
+        timeout-minutes: 20
+        run: npm run build && node scripts/web-check.mjs 3 "web-${{ matrix.part }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
         if: always()
         shell: bash
         env:
           CHROME: google-chrome
+      - name: Every address the agent process asked the operating system for
+        if: always() && matrix.part == 1
+        timeout-minutes: 12
+        run: sudo apt-get install -y -q strace >/dev/null && node scripts/syscall-check.mjs "syscalls-${{ matrix.part }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
         with:

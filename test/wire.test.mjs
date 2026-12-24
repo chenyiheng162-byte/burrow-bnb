@@ -21,6 +21,15 @@ test('a request is answered', async () => {
   assert.deepEqual(seen, ['tag1']);
 });
 
+test('the agent sees the message as it was sent, and the caller brings its session back', async () => {
+  const froms = [];
+  const { c } = pair({ handle: async (_b, from) => { froms.push({ ...from }); from.session ??= 's1'; return 1; } });
+  await c.call('a');
+  await c.call('b');
+  assert.deepEqual(froms.map((f) => f.session), [undefined, 's1']);
+  assert.deepEqual(Object.keys(JSON.parse(froms[0].received)).sort(), ['body', 'id', 'v']);
+});
+
 test('a lost request and a lost answer are repaired, and the work is done once', async () => {
   let runs = 0;
   // message 0 is the first request, 2 is the first answer

@@ -1,0 +1,188 @@
+Every counted run of `burrow demo` on 25 December 2026, one laptop behind a VPN. A public address of a finished demo is
+of no use to anybody: its keys were deleted when it ended.
+
+First group, 6 of 6, before new addresses were checked for a gateway that takes no data (web-page-diagnosis.txt).
+Between the groups it ran at 10:04 and 10:05 UTC, both complete, and then twice through npx from a packed copy of this
+repository: at 10:30 UTC, complete after 19 s, and right after that, no answer in 180 s and exit code 1. That failure
+led to the check.
+Second group, 10 of 10, with the check.
+
+==== first group
+== run 1, 2026-12-25T07:03:17Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  8 s  It has no URL and no open port, only this address:
+       nym:Fh9BLKcgtsAXLTDuy2R2rs1UaJrLNTiiMfPF9uVcGWww.4sefUMEis1Ssq54Mc2qUQsRwaicEYA7Zt8XXx4XHkRgs@2zHiExNRKiCXVKS35SNKtK4apGfZELMpA1jJ2gVevJoz
+  8 s  Process 2, the caller: joining with an identity of its own ...
+ 21 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (12.7 s, with joining)
+ 24 s  REFUSED   lowest_price  "not open to callers of this agent" (2.9 s)
+ 24 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 24 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 2, 2026-12-25T07:04:01Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:HYgpKqBWFeCWrNF6VaUzUPX1i4ZZ3nbPVLvPZTD1QK4r.A6Gq6vTUt1AZ2C3foiN51uLuWtR6WqpZr8RgLauE2s8w@8ATxyKN7wdXDCdugMaYLYnf2n4C4uVcFivvXi7bBJTfs
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 26 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (16.7 s, with joining)
+ 29 s  REFUSED   lowest_price  "not open to callers of this agent" (2.7 s)
+ 29 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 29 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 3, 2026-12-25T07:04:51Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  7 s  It has no URL and no open port, only this address:
+       nym:9kpBViZZQRoPZMv6M68qyoaZ8Fhfzuu3QrvgGjwyj4Rw.CKC2zQVqR3SeH13jqiByfgL4rf1FpuvsXQLUYvvjpQEw@6tGNU195QKNMaTxkvm917d3NNGLkpTp8mTfxqLzATbtB
+  7 s  Process 2, the caller: joining with an identity of its own ...
+ 22 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (14.6 s, with joining)
+ 23 s  REFUSED   lowest_price  "not open to callers of this agent" (1.4 s)
+ 23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 23 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 4, 2026-12-25T07:05:35Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:HJkwGWcArwnpy221EcU8qgxiHMoFvJtS1w57rrQoeQ47.CCW5H4jGkdBCjRf53uTwBj3ioC9LvkeDmsPQJhKq8m2z@4nxbcHRH5vejDFMNNWZVaxc71GiVTzxaMo2cbetFs9hb
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 27 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (18.6 s, with joining)
+ 32 s  REFUSED   lowest_price  "not open to callers of this agent" (4.7 s)
+ 32 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 32 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 5, 2026-12-25T07:06:28Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 11 s  It has no URL and no open port, only this address:
+       nym:F2U6Y7hJGkorbTzebZkHm2wtL4nx7ufrwJXSiMML28en.8PbxwwiEQXzGDhFVFLq7ApPoGArV9LBriXKWqvrAxy7b@5kkm8izPLTckhzeLUdB4sRbRCTfG6RH8sBWAAPtDT3YW
+ 11 s  Process 2, the caller: joining with an identity of its own ...
+ 75 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (64.2 s, with joining)
+ 83 s  REFUSED   lowest_price  "not open to callers of this agent" (7.7 s)
+ 83 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 83 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 6, 2026-12-25T07:08:12Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:FykoPt1wURcWNQfLmdMCoDiaPck9QVMzDGvPkUeseKYV.FxVnrseD637tYLC3GoyUwF5NZkcEDhaESFxmHbuWi2bq@BT5yUw2AFFtVAvGvHFxZ4znkyD9T9ZThyGBXdLBsAmYu
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 24 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (15.6 s, with joining)
+ 28 s  REFUSED   lowest_price  "not open to callers of this agent" (3.6 s)
+ 28 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 28 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+
+==== second group
+== run 1, 2026-12-25T10:36:05Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:BTKFjdCpiPTxe4BDpyXXj6xBLWepe3n6UwwduQpLYzGn.EvZFr1P5uZU91rgo7bmi6CXCWF5s5jTF1WDszXDQymiB@J4FegtCGLtrybiNno2BKVpmHrgVe4X9tGgPS2rBGdDbk
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 23 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (13.6 s, with joining)
+ 26 s  REFUSED   lowest_price  "not open to callers of this agent" (3.0 s)
+ 26 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 26 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 2, 2026-12-25T10:36:39Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:A57JLRoWHWFqH7fHjMAnQWSpnXirrE96NQE3p71HD2CB.2ped6i6LjsFMm8oB7JQe3cQF4PtfRuUfBFnC298ZBkN8@8JwwKuuTKixx2pGah96PiinJZHd3EvHvgG84nF8Mpusr
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 22 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (12.5 s, with joining)
+ 23 s  REFUSED   lowest_price  "not open to callers of this agent" (1.8 s)
+ 23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 23 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 3, 2026-12-25T10:37:11Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:2zXoZ3d8Z9mHevJZuZCKr6fVewd2GgHYw5ALVn1Jiqk9.DQQvGytyzeZ9ZJB3h96pnoPXeeKY3jrhjMS5j8bDspNf@7DfXy5Ucptc5AbMWL9gHzEJ7f688a5B2eRESw9EZcsP4
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 38 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (28.9 s, with joining)
+ 40 s  REFUSED   lowest_price  "not open to callers of this agent" (2.0 s)
+ 40 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 40 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 4, 2026-12-25T10:37:59Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 10 s  It has no URL and no open port, only this address:
+       nym:7szfarH17Kdje1Z3N4bUDChTz9EnYmwQRygJU18qAq3X.GrSjnHJbMsjWwFDmzTsHfp9DoT6FDqQFRTHpzgDu3qs4@nACMvESmCoymrbMUvoaefFWaYci8LCt71rNfJvdPBbK
+ 10 s  Process 2, the caller: joining with an identity of its own ...
+ 34 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (24.0 s, with joining)
+ 36 s  REFUSED   lowest_price  "not open to callers of this agent" (1.3 s)
+ 36 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 36 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 5, 2026-12-25T10:38:43Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 10 s  It has no URL and no open port, only this address:
+       nym:AkedxfaYBRu2Uex486V5kbHEzcw3fRJunAaKZfmUd8kg.BJZs8FDnrgjk3cUsyQy7oVGozFTWRroS9D5HGq2QFfdw@89emNaGyaPFKzwLhVeh6wa75umdKfyQRBTa6ZPbUUPv2
+ 10 s  Process 2, the caller: joining with an identity of its own ...
+ 23 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (13.7 s, with joining)
+ 25 s  REFUSED   lowest_price  "not open to callers of this agent" (1.1 s)
+ 25 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 25 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 6, 2026-12-25T10:39:16Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 10 s  It has no URL and no open port, only this address:
+       nym:FfyFBmMMyiFHbiCsb1SAvuvuyZ7AG7RMUmvWEJkLVAiY.95AnaEBhhGsaY43FqaKBjeKgaVVLac1n1EmTkSTy1vYt@EAauW1yXKKhmPHupHuKon47EiiGkXsDsAeNMBrCT6Hsg
+ 10 s  Process 2, the caller: joining with an identity of its own ...
+ 24 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (13.3 s, with joining)
+ 25 s  REFUSED   lowest_price  "not open to callers of this agent" (1.7 s)
+ 25 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 25 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 7, 2026-12-25T10:39:50Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:4QLu6zz9aMg67aSAU8PwNztdP43DnhrXickaERm1JWHg.AAs8VCsRRuHwzR16wtPQnx3fw79jvvy9mE3had4RZsoQ@5DniVTMsnyHBEhhsd51Tojnv6XLmxgnTaaEgNYu7pdMP
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 21 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (12.3 s, with joining)
+ 22 s  REFUSED   lowest_price  "not open to callers of this agent" (1.4 s)
+ 22 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 22 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 8, 2026-12-25T10:40:21Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+  9 s  It has no URL and no open port, only this address:
+       nym:G1LqhyCqxbPhhVXGJ3NiyjVzKDLe4QWzEB1W6AUAnnkp.9N7FFBB2hYamoPCVdEANAP7N5psSn3TwGGDXdDzPEfXY@9ZmhwnWhWqsQrMBV9XUwUZJSYNr57jN6NTrEZPiD1RwL
+  9 s  Process 2, the caller: joining with an identity of its own ...
+ 22 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (12.3 s, with joining)
+ 23 s  REFUSED   lowest_price  "not open to callers of this agent" (1.6 s)
+ 23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 23 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 9, 2026-12-25T10:40:52Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 10 s  It has no URL and no open port, only this address:
+       nym:5x9yEUzTDMQohZ1H75chtWhXu2JWfWbKFAYMC1CtS7fo.9Qb6mo95nMdBd5TitnwALbhY29vCrLzEfNeG7ts7pT8c@6mMs1GQkDRa7rPPtzG9vkFscmEBmAvQX4zjLSoaDg9Wa
+ 10 s  Process 2, the caller: joining with an identity of its own ...
+ 23 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (13.3 s, with joining)
+ 24 s  REFUSED   lowest_price  "not open to callers of this agent" (1.4 s)
+ 24 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 24 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0
+== run 10, 2026-12-25T10:41:25Z
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 10 s  It has no URL and no open port, only this address:
+       nym:HcdPP22MeNEAoe1pfUFrPdfjZeWiZiB3ghoxXcHX7Q2V.2S5F7qA6FjzmHuT6sHbdgAbzWGsitX2BU12s9xcc9Mnv@2BDCzDG2ykdykTKRB8XVsEekHftv7oQ3TUrzsDxTWaxs
+ 10 s  Process 2, the caller: joining with an identity of its own ...
+ 23 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (12.7 s, with joining)
+ 24 s  REFUSED   lowest_price  "not open to callers of this agent" (1.5 s)
+ 24 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 24 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit code 0

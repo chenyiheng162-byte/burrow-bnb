@@ -2,15 +2,32 @@
 
 A BNB Chain agent you can call but cannot locate.
 
+**[Open the page](https://chenyiheng162-byte.github.io/burrow-bnb/)** and press two buttons: your agent answers one question and refuses another. Or run both sides on your own machine, over the live Nym mixnet, with one command (Node 22 or later; no key, no wallet):
+
+```sh
+npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz demo
+```
+
+```text
+  7 s  It has no URL and no open port, only this address: nym:9kpBViZZQRoPZMv6M68q...
+ 22 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (14.6 s, with joining)
+ 23 s  REFUSED   lowest_price  "not open to callers of this agent" (1.4 s)
+ 23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+```
+
+The first run downloads about 80 MB of packages. If nothing comes back in three minutes, it says so and ends; start it again.
+
 Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publish a URL, so everybody can see where they run, and the agent's log fills with its callers' IP addresses. A Burrow agent publishes a [Nym](https://nym.com) address instead. It opens no port and has no domain. Callers reach it inside the Nym mixnet, and neither side learns the other's IP.
 
-[Web demo](https://chenyiheng162-byte.github.io/burrow-bnb/) (no wallet, no install) · [90-second video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) · [Routing report](docs/ROUTING_REPORT.md)
+[90-second video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) · [Routing report](docs/ROUTING_REPORT.md)
 
-![The caller page: an answer read from BNB Chain, and below it the whole message each side received](docs/caller.png)
+![The live page: the agent refused to tell its lowest price, and below that the whole message each side received](docs/caller.png)
 
 ## Try it in a minute
 
-Open the web demo and press **Start an agent in this tab**. The tab gets a Nym address. Open the caller link on a phone, or in another tab, and ask what it knows about you. It answers with everything it received: a random tag and your message, word for word, with no IP in it. Then ask it to read a BNB Chain wallet. The page shows the whole message each side got. **Show a recorded run** replays a real recorded call; it says it is a recording. If joining or an answer takes longer than 25 seconds, the page says so and offers it by itself.
+1. **Practice, at once.** Write what your agent may tell callers and what it keeps to itself. Then ask for both: one answer, one refusal. This runs inside the page and sends nothing, and it says so. The gate and the message format are the ones of the live agent.
+2. **Live.** Press **Start an agent in this tab**. The tab gets a Nym address, and the same two questions now go through the mixnet. Ask from the same tab, or open the link on a phone. Then ask what it knows about you: it returns everything it received, a random tag and your message, with no IP in it.
+3. **BNB Chain.** Ask it to read a wallet. That one needs a Nym exit and is the part that can be slow or fail. After 25 seconds of waiting for anything, the page offers a recorded run, a real call that is labelled as a recording.
 
 ## What it does
 
@@ -48,6 +65,7 @@ Node 22 or later. Not on npm.
 git clone https://github.com/chenyiheng162-byte/burrow-bnb.git && cd burrow-bnb
 npm install --ignore-scripts
 npm test                                             # offline
+node bin/burrow.mjs demo                             # the two-process demo from the top of this page
 node bin/burrow.mjs serve                            # an agent with the built-in BNB Chain tools
 node bin/burrow.mjs call nym:<address> wallet_status chain=bsc address=0x000000000000000000000000000000000000dEaD
 node bin/burrow.mjs call bsc-testnet:<agent id> exit_ip   # finds the address in the ERC-8004 registry first
@@ -73,12 +91,14 @@ On one busy laptop with a VPN, 24 and 25 December 2026 UTC ([routing report](doc
 
 | | Answered | Time |
 |---|---|---|
-| Web page: "what do you know about me", stays inside the mixnet | 30 of 35 visits; in the other 5 Nym's API was failing and the agent could not start | median 13 s from the click, with joining the mixnet; slowest 98 s |
-| Web page: a BSC wallet, through a Nym exit | 24 December: 15 of 17 visits. 25 December, 01:41 to 03:55 UTC: **0 of 13**, and 5 visits where the agent could not start | median 17 s, slowest 152 s |
+| Web page: a question that stays inside the mixnet | 50 of 56 visits; in 5 of the other 6 Nym's API was failing and the agent could not start. Since the fixes below: **12 of 12** | median 13 s from the click, with joining the mixnet. Since the fixes: slowest 17 s, before: 151 s |
+| Web page: the closed tool | refused by the agent in 20 of 21 visits; one visit got no answer at all. Since the fixes: 12 of 12 | median 2 s, slowest 18 s |
+| Web page: a BSC wallet, through a Nym exit | 30 of 56 visits. Since the fixes: **12 of 12** | since the fixes: median 22 s, slowest 58 s |
+| `burrow demo`: one answer and one refusal ([runs](docs/evidence/demo-runs.txt)) | 19 of 20. Since the fixes: 10 of 10 | done after 22 to 40 s since the fixes |
 | Command line: a question that stays inside the mixnet | 24 of 24 | median 2.3 s |
 | Command line: questions that need an exit | 87 of 96. The last run alone: 20 of 20 (made before the last change to how exits are opened) | medians 5 to 9 s, slowest 167 s; 0.2 s without the mixnet |
 
-These are small numbers from one place, and every run is in them, also the bad ones. On 25 December no web visit read a wallet. For the first of those hours the network had trouble too: exits opened outside Burrow did not work either, and Nym's API answered some requests with 502. Later the command line got 20 of 20 answers in the same hour in which the page got none. On this laptop a local script puts the browser's processes on macOS's background priority, which may be the reason; we have not measured the page on another machine. A separate test with the agent's tab left in the background had one failed wallet read. The `live` workflow repeats them on clean machines; it has not been run yet.
+These are small numbers from one place, and every run is in them, also the bad ones. On 25 December the page did badly for hours: in 22 visits it read a wallet three times. We then found three causes ([how](docs/evidence/web-page-diagnosis.txt)). Our test browser was downloading its own components, more than 40 MB in the visit we measured, and the mixnet's packets waited behind that. Some Nym entry gateways accept a connection and then hardly take any data; the page and the command line now notice this after three seconds and take another. And the page ran short of processor time, so it now opens the heavy part, the way out to BNB Chain, only when somebody asks for it. The 12 visits after that answered everything. All of this is one laptop: the `live` workflow repeats it on clean machines and has not been run yet.
 
 Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and looks for another when it goes silent, also while nobody is asking. It keeps asking the old one until the new one works, because it may only have been slow. On the command line, if five exits in a row fail while somebody is asking, the agent starts a fresh process with the same address: we saw one process fail for 16 minutes while new ones found exits at once. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
 

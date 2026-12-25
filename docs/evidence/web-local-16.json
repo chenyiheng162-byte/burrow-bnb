@@ -1,0 +1,68 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "practiceQuote": {
+   "state": "ok",
+   "text": "ANSWERED (practice). Your agent said: \"My own words.\""
+  },
+  "practiceRefused": {
+   "state": "refused",
+   "text": "REFUSED (practice). Your agent sent back \"not open to callers of this agent\". Your lowest price stayed with you."
+  },
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false,
+  "blockedOffer": "Here is what a run looks like when Nym lets you in. Show the recorded run",
+  "blockedReplay": "ok"
+ },
+ "visits": [
+  {
+   "at": "2026-12-25T08:29:51.776Z",
+   "load": 14.6,
+   "agentUpMs": 21533,
+   "answerMs": 150727,
+   "first": "answered",
+   "firstText": "Answer after 122.4 s: Logo design: 0.2 BNB, two days. Next, already selected: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 17554,
+    "text": "Refused by the agent after 17.3 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next, already selected: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 5329,
+    "text": "Answer after 4.9 s: You are HpEVUpRq8Nsc3WnefEtmaZ. That is a random tag, and with your message it is all I received. Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer."
+   },
+   "chainMs": 179153,
+   "outcome": "no answer",
+   "text": "No answer in three minutes. Nothing was sent directly instead. Press again to try once more; the agent's tab has to stay open. (no answer through the mixnet in 180 s (8 sends))",
+   "agentSaw": [
+    {
+     "tag": "HpEVUpRq8Nsc3WnefEtmaZ",
+     "received": "{\"v\":1,\"id\":\"60751ec8b42d2fe3e7428df1a97579a2\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "HpEVUpRq8Nsc3WnefEtmaZ",
+     "received": "{\"v\":1,\"id\":\"2621eea7681eeddfc8e263f11a4ab304\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "HpEVUpRq8Nsc3WnefEtmaZ",
+     "received": "{\"v\":1,\"id\":\"46b1ad5707f4e1300f0849d2407ab879\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "HpEVUpRq8Nsc3WnefEtmaZ",
+     "received": "{\"v\":1,\"id\":\"5df07750fcbf8a626deb1cde24d922fd\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "08:29:51 Ready. Nothing has been sent yet.\n08:29:52 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n08:30:13 Agent is up after 21.5 s. It has a Nym address and no URL. Keep this tab open.\n08:30:13 Now be the caller. This tab joins again as a second Nym client, so the first answer takes longer.\n08:31:29 Agent is up. Questions received: 1. Last caller: HpEVUpRq8Nsc3WnefEtmaZ (a random tag, not an address).\n08:31:29 agent: answered caller HpEVUpRq8Nsc3WnefEtmaZ in 0.0 s\n08:32:38 agent: repeated caller HpEVUpRq8Nsc3WnefEtmaZ\n08:32:39 agent: repeated caller HpEVUpRq8Nsc3WnefEtmaZ\n08:32:46 agent: repeated caller HpEVUpRq8Nsc3WnefEtmaZ\n08:32:59 agent: repeated caller HpEVUpRq8Nsc3WnefEtmaZ\n08:33:01 Agent is up. Questions received: 2. Last caller: HpEVUpRq8Nsc3WnefEtmaZ (a random tag, not an address).\n08:33:01 agent: answered caller HpEVUpRq8Nsc3WnefEtmaZ in 0.0 s\n08:33:05 Agent is up. Questions received: 3. Last caller: HpEVUpRq8Nsc3WnefEtmaZ (a random tag, not an address).\n08:33:05 agent: answered caller HpEVUpRq8Nsc3WnefEtmaZ in 0.1 s\n08:33:11 Agent is up. Questions received: 4. Last caller: HpEVUpRq8Nsc3WnefEtmaZ (a random tag, not an address).\n08:34:20 agent: a Nym exit did not work: no answer in time\n08:34:20 agent: a Nym exit did not work: no answer in time\n08:34:40 agent: a Nym exit did not work: no answer in time\n08:35:00 agent: a Nym exit did not work: no answer in time\n08:35:22 agent: a Nym exit did not work: no answer in time\n08:35:23 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (131.8 s)\n08:35:57 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (33.3 s)\n08:35:57 agent: answered caller HpEVUpRq8Nsc3WnefEtmaZ in 165.3 s\n"
+  }
+ ]
+}

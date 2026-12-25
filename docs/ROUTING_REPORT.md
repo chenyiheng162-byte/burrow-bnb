@@ -54,7 +54,7 @@ Runs: 7. Calls through Burrow: 111 answered of 120.
 | live-local-6.json | 10.8 s | 5.4 s | Nym API (23), Nym entry gateway (11) | 0 | 0 | Nym API (6), Nym entry gateway (2) |
 | live-local-7.json | 6.8 s | 5.2 s | Nym API (12), Nym entry gateway (8) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
 
-Web page, two separate browser profiles, two questions each. "What do you know about me" stays inside the mixnet: 30 answered of 35 visits. A BSC wallet read through an exit: 15 of 35.
+Web page, two separate browser profiles, one after the other. The first question, which stays inside the mixnet: 50 answered of 56 visits. A BSC wallet read through an exit: 30 of 56. Runs 13 and later also ask for the tool that is not open: refused by the agent in 20 of 21.
 
 | Raw file | Agent tab up after | First answer after, with joining the mixnet | Wallet answer after | Wallet read | Caller's Nym address found in what the agent received |
 |---|---|---|---|---|---|
@@ -64,6 +64,27 @@ Web page, two separate browser profiles, two questions each. "What do you know a
 | web-local-10.json | 12.8 s | 35.4 s | 170.9 s | no answer | no |
 | web-local-11.json | 13.9 s | 92.9 s | 175.0 s | no answer | no |
 | web-local-12.json | 20.7 s | 82.4 s | 169.9 s | no answer | no |
+| web-local-13.json | 9.0 s | 14.6 s | 200.0 s | no answer | no |
+| web-local-13.json | 16.8 s | 376.6 s | 181.2 s | no answer | no |
+| web-local-14.json | 18.7 s | 62.8 s | 183.0 s | no answer | no |
+| web-local-14.json | 8.6 s | 15.9 s | 189.5 s | no answer | no |
+| web-local-14.json | 8.6 s | 13.8 s | 181.3 s | no answer | no |
+| web-local-15.json | 9.9 s | 82.1 s | 65.7 s | answered | no |
+| web-local-15.json | 7.2 s | 12.8 s | 32.7 s | answered | no |
+| web-local-15.json | 8.2 s | 17.0 s | 113.2 s | answered | no |
+| web-local-16.json | 21.5 s | 150.7 s | 179.2 s | no answer | no |
+| web-local-17.json | 10.9 s | 12.4 s | 26.3 s | answered | no |
+| web-local-17.json | 10.3 s | 17.2 s | 57.9 s | answered | no |
+| web-local-17.json | 10.0 s | 12.7 s | 21.7 s | answered | no |
+| web-local-17.json | 20.8 s | 13.3 s | 19.9 s | answered | no |
+| web-local-17.json | 12.7 s | 15.1 s | 21.4 s | answered | no |
+| web-local-17.json | 10.0 s | 13.6 s | 43.8 s | answered | no |
+| web-local-17.json | 10.6 s | 12.7 s | 24.5 s | answered | no |
+| web-local-17.json | 10.6 s | 15.4 s | 22.3 s | answered | no |
+| web-local-18.json | 10.6 s | 10.9 s | 18.7 s | answered | no |
+| web-local-18.json | 10.0 s | 15.4 s | 26.0 s | answered | no |
+| web-local-18.json | 9.9 s | 13.0 s | 18.4 s | answered | no |
+| web-local-18.json | 10.3 s | 14.5 s | 21.4 s | answered | no |
 | web-local-2.json | 8.4 s | 12.1 s | 17.9 s | answered | no |
 | web-local-2.json | 10.0 s | 13.7 s | 17.1 s | answered | no |
 | web-local-2.json | 9.0 s | 12.1 s | 43.0 s | answered | no |
@@ -108,8 +129,12 @@ How to read it:
 - **A process that stays stuck.** In `live-local-5` (25 December, 02:35 UTC) the agent opened one exit after another for 16 minutes and none worked. In the middle of that, between 02:42 and 02:47, new processes on the same machine, using Nym's client alone, tried 24 exits and 19 of them brought back an answer from BNB Chain (a side check, no raw file kept). The agent then reached its old limit of 30 copies of the client, started again with the same address, and had a working exit 78 s later. We do not know what goes wrong inside the old process. Burrow now starts a fresh one after five failures instead of 30, if somebody is asking.
 - `live-local-6` is the first run with that change. It also showed a mistake in it: once the agent started again although its old exit had recovered. `live-local-7`, 25 of 25, is with that corrected. A pause between failed exit attempts was added to the code after that run, so no command line run has the code exactly as published. No exit failed in that run, so it does not show the restart at work; `live-local-6` does, with one question lost on the way.
 - For runs 5 and 6 the agent's connection counts are those of its last process only.
-- **The page did worse than the command line.** `web-local-10` to `web-local-12` (03:33 to 03:55 UTC) read no wallet in 4 visits, and up to 93 s passed before the first answer, right after the command line had answered 25 of 25. A local script had put the browser's processes on macOS's background priority. The command line agent was on it too, so that is a possible reason and not a proven one. In `web-local-10` Nym's API refused some clients within two seconds, and the page used up five attempts in four seconds; attempts are now spread out (runs 11 and 12 have that).
-- Whenever the agent was up, the question that stays inside the mixnet was answered, also while no exit worked.
+- **Why the page did worse than the command line.** `web-local-10` to `web-local-12` (03:33 to 03:55 UTC) read no wallet in 4 visits, and up to 93 s passed before the first answer, right after the command line had answered 25 of 25. In `web-local-10` Nym's API refused some clients within two seconds, and the page used up five attempts in four seconds; attempts are now spread out. That was not enough: `web-local-13` to `web-local-16` read 3 wallets in 9 visits. Three causes came out ([measurements](evidence/web-page-diagnosis.txt)):
+  - Our check starts Chrome with an empty profile, and Chrome then downloads its own components, more than 40 MB in the visit we looked at. Frames from the Nym gateways waited behind that. The check now switches these downloads off, so its later numbers are not comparable with the earlier ones.
+  - Some entry gateways accept the connection and take almost no data. The page and the command line now drop one that leaves more than 100 KB waiting after 3 s. That adds 3 s to joining a new address. An agent that comes back keeps its gateway, because the address contains it. No `live-local` run has this check yet.
+  - A local script puts busy processes on background priority, and one tunnel client keeps more than half a processor core busy. The page now opens its way out to BNB Chain with the first question that needs it.
+- `web-local-17` and `web-local-18` are with all three, at a load average of 9 to 16: 12 of 12 visits answered the open question, refused the closed one and read a wallet. We did not measure how much each change is worth on its own. `web-local-16` was meant to have four visits; it was cut short during the second.
+- In every visit but one in which the agent was up, the question that stays inside the mixnet was answered, also while no exit worked. The exception is the second visit of `web-local-13`.
 
 ### An agent tab in the background
 

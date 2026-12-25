@@ -1,0 +1,150 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "practiceQuote": {
+   "state": "ok",
+   "text": "ANSWERED (practice). Your agent said: \"My own words.\""
+  },
+  "practiceRefused": {
+   "state": "refused",
+   "text": "REFUSED (practice). Your agent sent back \"not open to callers of this agent\". Your lowest price stayed with you."
+  },
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false,
+  "blockedOffer": "Here is what a run looks like when Nym lets you in. Show the recorded run",
+  "blockedReplay": "ok"
+ },
+ "visits": [
+  {
+   "at": "2026-12-25T06:29:24.257Z",
+   "load": 71.8,
+   "agentUpMs": 18705,
+   "answerMs": 62823,
+   "first": "answered",
+   "firstText": "Answer after 48.4 s: Logo design: 0.2 BNB, two days. Next: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 14200,
+    "text": "Refused by the agent after 14.0 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 18599,
+    "text": "Answer after 17.1 s: You are DGQUG4is5DfAXY4sSgAhyD. That is a random tag, and with your message it is all I received. Next: a BNB Chain wallet, but its way out to BNB Chain is still opening, so give it a minute."
+   },
+   "chainMs": 182981,
+   "outcome": "no answer",
+   "text": "no answer through the mixnet in 180 s (8 sends)",
+   "agentSaw": [
+    {
+     "tag": "DGQUG4is5DfAXY4sSgAhyD",
+     "received": "{\"v\":1,\"id\":\"74271263f31c26795b77fe2048330799\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "DGQUG4is5DfAXY4sSgAhyD",
+     "received": "{\"v\":1,\"id\":\"8f55b15c1faa194f11a4c0b3fdf3bd72\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "DGQUG4is5DfAXY4sSgAhyD",
+     "received": "{\"v\":1,\"id\":\"785ef6282f340967731ba5b7f37427ea\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "DGQUG4is5DfAXY4sSgAhyD",
+     "received": "{\"v\":1,\"id\":\"2325e6de2d13a202d1bcbfdf93e84a91\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "06:29:24 Ready. Nothing has been sent yet.\n06:29:24 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n06:29:43 Agent is up after 18.5 s. It has a Nym address and no URL. Keep this tab open.\n06:29:43 Now be the caller. This tab joins again as a second Nym client, so the first answer takes longer.\n06:30:39 Agent is up. Questions received: 1. Last caller: DGQUG4is5DfAXY4sSgAhyD (a random tag, not an address).\n06:30:39 agent: answered caller DGQUG4is5DfAXY4sSgAhyD in 0.0 s\n06:30:42 agent: repeated caller DGQUG4is5DfAXY4sSgAhyD\n06:30:56 Agent is up. Questions received: 2. Last caller: DGQUG4is5DfAXY4sSgAhyD (a random tag, not an address).\n06:30:56 agent: answered caller DGQUG4is5DfAXY4sSgAhyD in 0.0 s\n06:31:16 Agent is up. Questions received: 3. Last caller: DGQUG4is5DfAXY4sSgAhyD (a random tag, not an address).\n06:31:16 agent: answered caller DGQUG4is5DfAXY4sSgAhyD in 0.0 s\n06:31:41 This computer is giving the tab too little processor time, so answers come late or not at all. That is not the mixnet. Close heavy programs, plug in a laptop, or use the command line version.\n06:31:41 this page stood still for 8.4 s\n06:31:48 this page stood still for 6.4 s\n06:31:53 Agent is up. Questions received: 4. Last caller: DGQUG4is5DfAXY4sSgAhyD (a random tag, not an address).\n06:32:17 this page stood still for 7.1 s\n06:32:46 this page stood still for 28.4 s\n06:32:47 agent: a Nym exit did not work: no answer in time\n06:32:47 agent: a Nym exit did not work: no answer in time\n06:33:40 this page stood still for 43.0 s\n06:33:40 agent: a Nym exit did not work: no answer in time\n06:33:40 agent: a Nym exit did not work: no answer in time\n06:33:40 agent: a Nym exit did not work: no answer in time\n06:33:41 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (107.8 s)\n06:34:10 this page stood still for 19.1 s\n06:34:17 this page stood still for 6.3 s\n06:34:25 this page stood still for 6.9 s\n06:34:36 this page stood still for 9.3 s\n"
+  },
+  {
+   "at": "2026-12-25T06:34:37.744Z",
+   "load": 87.5,
+   "agentUpMs": 8557,
+   "answerMs": 15854,
+   "first": "answered",
+   "firstText": "Answer after 2.7 s: Logo design: 0.2 BNB, two days. Next: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 3417,
+    "text": "Refused by the agent after 3.2 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 3154,
+    "text": "Answer after 3.1 s: You are PcC62TidHR8QhGHMxKxWxT. That is a random tag, and with your message it is all I received. Next: a BNB Chain wallet, but its way out to BNB Chain is still opening, so give it a minute."
+   },
+   "chainMs": 189520,
+   "outcome": "no answer",
+   "text": "no answer through the mixnet in 180 s (8 sends)",
+   "agentSaw": [
+    {
+     "tag": "PcC62TidHR8QhGHMxKxWxT",
+     "received": "{\"v\":1,\"id\":\"1f32333f3d6405d3fad463813d24473f\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "PcC62TidHR8QhGHMxKxWxT",
+     "received": "{\"v\":1,\"id\":\"8f740626a4055d946eadb18ece30ad09\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "PcC62TidHR8QhGHMxKxWxT",
+     "received": "{\"v\":1,\"id\":\"805a218189958d0587bf20bed02b3223\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "PcC62TidHR8QhGHMxKxWxT",
+     "received": "{\"v\":1,\"id\":\"d34cade034925405ebe9bb18dec03ee9\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "06:34:38 Ready. Nothing has been sent yet.\n06:34:38 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n06:34:46 Agent is up after 8.4 s. It has a Nym address and no URL. Keep this tab open.\n06:34:46 Now be the caller. This tab joins again as a second Nym client, so the first answer takes longer.\n06:35:01 Agent is up. Questions received: 1. Last caller: PcC62TidHR8QhGHMxKxWxT (a random tag, not an address).\n06:35:01 agent: answered caller PcC62TidHR8QhGHMxKxWxT in 0.0 s\n06:35:06 Agent is up. Questions received: 2. Last caller: PcC62TidHR8QhGHMxKxWxT (a random tag, not an address).\n06:35:06 agent: answered caller PcC62TidHR8QhGHMxKxWxT in 0.0 s\n06:35:08 Agent is up. Questions received: 3. Last caller: PcC62TidHR8QhGHMxKxWxT (a random tag, not an address).\n06:35:08 agent: answered caller PcC62TidHR8QhGHMxKxWxT in 0.0 s\n06:35:11 Agent is up. Questions received: 4. Last caller: PcC62TidHR8QhGHMxKxWxT (a random tag, not an address).\n06:36:26 agent: a Nym exit did not work: no answer in time\n06:36:26 agent: a Nym exit did not work: no answer in time\n06:36:44 agent: a Nym exit did not work: no answer in time\n06:37:14 This computer is giving the tab too little processor time, so answers come late or not at all. That is not the mixnet. Close heavy programs, plug in a laptop, or use the command line version.\n06:37:14 this page stood still for 10.0 s\n06:37:15 agent: a Nym exit did not work: no answer in time\n06:37:33 this page stood still for 7.4 s\n06:37:37 agent: a Nym exit did not work: no answer in time\n06:37:37 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (146.3 s)\n06:38:13 this page stood still for 29.2 s\n06:38:20 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (41.9 s)\n06:38:20 agent: answered caller PcC62TidHR8QhGHMxKxWxT in 188.5 s\n06:38:22 agent: repeated caller PcC62TidHR8QhGHMxKxWxT\n06:38:22 agent: repeated caller PcC62TidHR8QhGHMxKxWxT\n06:38:23 agent: repeated caller PcC62TidHR8QhGHMxKxWxT\n06:38:27 agent: repeated caller PcC62TidHR8QhGHMxKxWxT\n"
+  },
+  {
+   "at": "2026-12-25T06:38:28.489Z",
+   "load": 76.8,
+   "agentUpMs": 8575,
+   "answerMs": 13831,
+   "first": "answered",
+   "firstText": "Answer after 4.9 s: Logo design: 0.2 BNB, two days. Next: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 1254,
+    "text": "Refused by the agent after 1.2 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 1807,
+    "text": "Answer after 1.7 s: You are 4zjeQ7AJ3mBAvtrUno7t1H. That is a random tag, and with your message it is all I received. Next: a BNB Chain wallet, but its way out to BNB Chain is still opening, so give it a minute."
+   },
+   "chainMs": 181322,
+   "outcome": "no answer",
+   "text": "no answer through the mixnet in 180 s (8 sends)",
+   "agentSaw": [
+    {
+     "tag": "4zjeQ7AJ3mBAvtrUno7t1H",
+     "received": "{\"v\":1,\"id\":\"6465fd8126ebd13858233c42cfe6679e\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "4zjeQ7AJ3mBAvtrUno7t1H",
+     "received": "{\"v\":1,\"id\":\"56b55c92c45b5341080e90308d7aeeae\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "4zjeQ7AJ3mBAvtrUno7t1H",
+     "received": "{\"v\":1,\"id\":\"195dfa58399596fe6506a2221d91ac26\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "4zjeQ7AJ3mBAvtrUno7t1H",
+     "received": "{\"v\":1,\"id\":\"8779137be843dca4079faddb5f804b4f\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "06:38:28 Ready. Nothing has been sent yet.\n06:38:29 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n06:38:37 Agent is up after 8.5 s. It has a Nym address and no URL. Keep this tab open.\n06:38:37 Now be the caller. This tab joins again as a second Nym client, so the first answer takes longer.\n06:38:49 Agent is up. Questions received: 1. Last caller: 4zjeQ7AJ3mBAvtrUno7t1H (a random tag, not an address).\n06:38:49 agent: answered caller 4zjeQ7AJ3mBAvtrUno7t1H in 0.0 s\n06:38:52 Agent is up. Questions received: 2. Last caller: 4zjeQ7AJ3mBAvtrUno7t1H (a random tag, not an address).\n06:38:52 agent: answered caller 4zjeQ7AJ3mBAvtrUno7t1H in 0.0 s\n06:38:54 Agent is up. Questions received: 3. Last caller: 4zjeQ7AJ3mBAvtrUno7t1H (a random tag, not an address).\n06:38:54 agent: answered caller 4zjeQ7AJ3mBAvtrUno7t1H in 0.0 s\n06:39:09 Agent is up. Questions received: 4. Last caller: 4zjeQ7AJ3mBAvtrUno7t1H (a random tag, not an address).\n06:39:44 This computer is giving the tab too little processor time, so answers come late or not at all. That is not the mixnet. Close heavy programs, plug in a laptop, or use the command line version.\n06:39:44 this page stood still for 8.7 s\n06:40:12 this page stood still for 5.6 s\n06:40:12 agent: a Nym exit did not work: no answer in time\n06:40:12 agent: a Nym exit did not work: no answer in time\n06:40:39 this page stood still for 25.8 s\n06:40:39 agent: a Nym exit did not work: no answer in time\n06:40:59 this page stood still for 14.8 s\n06:41:00 agent: a Nym exit did not work: no answer in time\n06:41:23 this page stood still for 21.2 s\n06:41:23 agent: a Nym exit did not work: no answer in time\n06:41:23 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (133.8 s)\n06:41:55 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (31.7 s)\n06:41:55 agent: answered caller 4zjeQ7AJ3mBAvtrUno7t1H in 165.5 s\n06:41:57 agent: repeated caller 4zjeQ7AJ3mBAvtrUno7t1H\n"
+  }
+ ]
+}

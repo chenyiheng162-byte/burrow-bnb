@@ -1,0 +1,29 @@
+Why the web page did badly on 25 December (web-local-6 to web-local-16), found the same day. Development scripts,
+headless Chrome 159, one laptop behind a VPN.
+
+1. The test browser was downloading. Every visit starts Chrome with an empty profile, and an empty profile fetches
+Chrome's own components and models. Bytes received by that Chrome's network process, read with nettop during a visit:
+
+  with the flags of web-local-16 and earlier     41.1 MB on one connection to a Google address, still running
+  with background downloads switched off          0.6 MB for the whole browser, 40 s into a visit
+
+While that ran, the frames from both Nym gateways stopped and came back together, thousands at a time, and a question
+needed 37, 76 and 79 s in three visits and got no answer within 80 to 100 s in two. The command line, run twice between
+these visits on the same machine, answered within 15 s, joining included. scripts/web-check.mjs now starts Chrome without these
+downloads. A browser that somebody uses every day has them already.
+
+2. Some entry gateways hardly take any data. Nym's client sends about 50 packets, 120 KB, a second and picks its
+gateway at random. WebSocket.bufferedAmount in the page, in KB, for two visits without the downloads:
+
+  gateway that works            0     0     0
+  gateway that does not      1404  3467  5449    (14, 29 and 44 s after the agent was up; no answer)
+
+The page now looks at this number 3 s after joining and takes another gateway if more than 100 KB are waiting; the
+command line does the same since the second group of runs in demo-runs.txt. In a test of the page that threw the first
+gateway away on purpose, it happened to be one of these: 2963 KB were waiting. With the next gateway the answers came
+after 2.5, 1.4, 1.2, 1.4 and 2.8 s.
+
+3. Too little processor time. A local script on this laptop puts a process on background priority after about 20 s of
+processor time, and one copy of Nym's tunnel client, which is needed for BNB Chain, uses about 3 s in every 5 s. The page
+then stood still for up to 43 s at a time (web-local-14). So the page opens the tunnel only when somebody asks for
+something from BNB Chain, and says so when it is not given enough processor time.

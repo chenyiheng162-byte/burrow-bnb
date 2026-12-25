@@ -1,0 +1,65 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false,
+  "blockedOffer": "Here is what a run looks like when Nym lets you in. Show the recorded run",
+  "blockedReplay": "ok"
+ },
+ "visits": [
+  {
+   "at": "2026-12-25T03:33:02.183Z",
+   "load": 32.6,
+   "agentUpMs": 9778,
+   "answerMs": 14202,
+   "first": "answered",
+   "firstText": "Answer after 6.0 s: You are EF1EuwEqMcHHCCR2Ng2ezx. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 179680,
+   "outcome": "no answer",
+   "text": "no answer through the mixnet in 180 s (8 sends)",
+   "agentSaw": [
+    {
+     "tag": "EF1EuwEqMcHHCCR2Ng2ezx",
+     "received": "{\"v\":1,\"id\":\"ad57a2abf42bdabefc1d0695fbc87e80\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "EF1EuwEqMcHHCCR2Ng2ezx",
+     "received": "{\"v\":1,\"id\":\"b5a3f8bf76a0cf364aa91be465d1e958\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "03:33:03 Ready. Nothing has been sent yet.\n03:33:03 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n03:33:12 Agent is up after 9.3 s. It has a Nym address and no URL. Keep this tab open.\n03:33:13 You can also call it from this tab, as a second Nym client.\n03:33:25 Agent is up. Questions received: 1. Last caller: EF1EuwEqMcHHCCR2Ng2ezx (a random tag, not an address).\n03:33:25 agent: answered caller EF1EuwEqMcHHCCR2Ng2ezx in 0.0 s\n03:33:34 Agent is up. Questions received: 2. Last caller: EF1EuwEqMcHHCCR2Ng2ezx (a random tag, not an address).\n03:33:57 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:00 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:14 agent: a Nym exit did not work: operation timed out\n03:34:18 agent: a Nym exit did not work: no answer in time\n03:34:38 agent: a Nym exit did not work: no answer in time\n03:34:39 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (65.0 s)\n03:34:40 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:40 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:42 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:42 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:44 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:34:44 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: no working Nym exit found (5.8 s)\n03:35:18 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:35:18 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:35:18 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:35:41 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:35:41 agent: a Nym exit did not work: tunnel error: gateway selection error: experienced an issue with internal client components: failed to resolve a query t\n03:35:41 agent: eth_call to bsc-dataseed1.defibit.io through a Nym exit: no working Nym exit found (57.1 s)\n03:36:19 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: timeout (37.2 s)\n03:36:19 agent: answered caller EF1EuwEqMcHHCCR2Ng2ezx in 165.2 s\n03:36:30 agent: a working exit tunnel is open\n"
+  },
+  {
+   "at": "2026-12-25T03:36:34.776Z",
+   "load": 46.4,
+   "agentUpMs": 12801,
+   "answerMs": 35420,
+   "first": "answered",
+   "firstText": "Answer after 22.6 s: You are M22UWf2zTPmdcQzrRtDwDB. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 170904,
+   "outcome": "no answer",
+   "text": "The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. Ask again and it tries other exits, or ask what it knows about you, which needs no exit. (The agent answered with an error: eth_call: 5 mixnet attempts failed; nothing was sent in clear)",
+   "agentSaw": [
+    {
+     "tag": "M22UWf2zTPmdcQzrRtDwDB",
+     "received": "{\"v\":1,\"id\":\"fb42f2c5cdf1284b0f0ac4cb1630e7e6\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "M22UWf2zTPmdcQzrRtDwDB",
+     "received": "{\"v\":1,\"id\":\"7f23aa970dd719df269dd7ed89b35d2f\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "03:36:37 Ready. Nothing has been sent yet.\n03:36:37 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n03:36:49 Agent is up after 12.3 s. It has a Nym address and no URL. Keep this tab open.\n03:36:49 You can also call it from this tab, as a second Nym client.\n03:37:07 Agent is up. Questions received: 1. Last caller: M22UWf2zTPmdcQzrRtDwDB (a random tag, not an address).\n03:37:07 agent: answered caller M22UWf2zTPmdcQzrRtDwDB in 0.0 s\n03:37:33 Agent is up. Questions received: 2. Last caller: M22UWf2zTPmdcQzrRtDwDB (a random tag, not an address).\n03:37:52 agent: a Nym exit did not work: no answer in time\n03:37:52 agent: a Nym exit did not work: no answer in time\n03:38:12 agent: a Nym exit did not work: no answer in time\n03:38:25 agent: a working exit tunnel is open\n03:38:51 agent: that exit did not answer in time; opening another and asking it again meanwhile\n03:38:51 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no reply from the Nym exit (78.6 s)\n03:39:18 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: no reply from the Nym exit (26.7 s)\n03:39:44 agent: eth_call to bsc-dataseed1.defibit.io through a Nym exit: no reply from the Nym exit (25.6 s)\n03:40:06 agent: a Nym exit did not work: no answer in time\n03:40:06 agent: a Nym exit did not work: no answer in time\n03:40:09 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: hyper error: connection closed before message completed (25.1 s)\n03:40:21 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (12.0 s)\n03:40:21 agent: answered caller M22UWf2zTPmdcQzrRtDwDB in 168.2 s\n"
+  }
+ ]
+}

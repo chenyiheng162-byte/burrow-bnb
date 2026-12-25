@@ -1,0 +1,397 @@
+{
+ "at": "2026-12-25T02:34:48.165Z",
+ "node": "v26.15.1",
+ "platform": "darwin",
+ "rounds": 2,
+ "load": [
+  32.7,
+  41.5,
+  46.8
+ ],
+ "samples": [
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 914
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 887
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 225
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 526
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 176
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 176
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 290
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 179
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 8133,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": false,
+   "ms": 170019,
+   "sends": 7,
+   "error": "eth_call: 2 mixnet attempts failed; nothing was sent in clear"
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": false,
+   "ms": 169147,
+   "sends": 7,
+   "error": "eth_getTransactionReceipt: 2 mixnet attempts failed; nothing was sent in clear"
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": false,
+   "ms": 168661,
+   "sends": 7,
+   "error": "eth_call: 2 mixnet attempts failed; nothing was sent in clear"
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": false,
+   "ms": 180031,
+   "sends": 8,
+   "error": "no answer through the mixnet in 180 s (8 sends)"
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 1531,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": false,
+   "ms": 170107,
+   "sends": 7,
+   "error": "eth_call: 2 mixnet attempts failed; nothing was sent in clear"
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 167051,
+   "sends": 7
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 17193,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 20245,
+   "sends": 1
+  }
+ ],
+ "agentJoinMs": 8087,
+ "callerJoinMs": 5558,
+ "sourceIp": {
+  "direct": "withheld",
+  "viaAgent": "88.210.x.x",
+  "differ": true
+ },
+ "agent": {
+  "openedTcp": [
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "nym-exit.node4.supermeia.com:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "node-31.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "nym-exit.nl-18.silentriver.foo:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "node-31.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit.node4.supermeia.com:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "austria1.nymgateway.com:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "node-29.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-3.openstake.net:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "austria1.nymgateway.com:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "node-29.privacymeow.fyi:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "nym-exit-3.openstake.net:9001"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "serving",
+    "target": "validator.nymtech.net:443"
+   }
+  ],
+  "refused": [],
+  "listeningSockets": 0
+ },
+ "callerTcp": [
+  {
+   "phase": "direct baseline",
+   "target": "bsc-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "bsc-testnet-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "api.ipify.org:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "stake-06.turquoiselab.io:9001"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "stake-06.turquoiselab.io:9001"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "calling",
+   "target": "validator.nymtech.net:443"
+  }
+ ],
+ "callerRefused": [],
+ "exitsReplaced": 0,
+ "summary": [
+  {
+   "flow": "agent ping (never leaves the mixnet)",
+   "direct": null,
+   "burrow": {
+    "ok": 2,
+    "of": 2,
+    "medianMs": 1531,
+    "worstMs": 8133
+   }
+  },
+  {
+   "flow": "wallet_status on BSC",
+   "direct": {
+    "ok": 2,
+    "of": 2,
+    "medianMs": 176,
+    "worstMs": 914
+   },
+   "burrow": {
+    "ok": 0,
+    "of": 2,
+    "medianMs": null,
+    "worstMs": null
+   }
+  },
+  {
+   "flow": "tx_status on BSC testnet",
+   "direct": {
+    "ok": 2,
+    "of": 2,
+    "medianMs": 176,
+    "worstMs": 887
+   },
+   "burrow": {
+    "ok": 1,
+    "of": 2,
+    "medianMs": 167051,
+    "worstMs": 167051
+   }
+  },
+  {
+   "flow": "find_agent on BSC (ERC-8004)",
+   "direct": {
+    "ok": 2,
+    "of": 2,
+    "medianMs": 225,
+    "worstMs": 290
+   },
+   "burrow": {
+    "ok": 1,
+    "of": 2,
+    "medianMs": 17193,
+    "worstMs": 17193
+   }
+  },
+  {
+   "flow": "exit_ip (api.ipify.org)",
+   "direct": {
+    "ok": 2,
+    "of": 2,
+    "medianMs": 179,
+    "worstMs": 526
+   },
+   "burrow": {
+    "ok": 1,
+    "of": 2,
+    "medianMs": 20245,
+    "worstMs": 20245
+   }
+  }
+ ]
+}

@@ -73,14 +73,14 @@ On one busy laptop with a VPN, 24 and 25 December 2026 UTC ([routing report](doc
 
 | | Answered | Time |
 |---|---|---|
-| Web page: "what do you know about me", stays inside the mixnet | 26 of 31 visits; in the other 5 Nym's API was failing and the agent could not start | median 13 s from the click, with joining the mixnet; slowest 98 s |
-| Web page: a BSC wallet, through a Nym exit | 24 December: 15 of 17 visits. 25 December, 01:41 to 02:25 UTC: **0 of 9**, and 5 visits where the agent could not start | median 17 s, slowest 152 s |
-| Command line: a question that stays inside the mixnet | 12 of 12 | median 2.4 s |
-| Command line: questions that need an exit | 45 of 48 | medians 4 to 9 s, slowest 82 s; 0.2 s without the mixnet |
+| Web page: "what do you know about me", stays inside the mixnet | 30 of 35 visits; in the other 5 Nym's API was failing and the agent could not start | median 13 s from the click, with joining the mixnet; slowest 98 s |
+| Web page: a BSC wallet, through a Nym exit | 24 December: 15 of 17 visits. 25 December, 01:41 to 03:55 UTC: **0 of 13**, and 5 visits where the agent could not start | median 17 s, slowest 152 s |
+| Command line: a question that stays inside the mixnet | 24 of 24 | median 2.3 s |
+| Command line: questions that need an exit | 87 of 96. The version published here: 20 of 20, in one run | medians 5 to 9 s, slowest 167 s; 0.2 s without the mixnet |
 
-These are small numbers from one place, and every run is in them, also the bad ones. On 25 December no wallet was read for three quarters of an hour. In that time four exits opened outside Burrow did not reach any of the hosts we tried either, and Nym's API answered some requests with 502, so we take it for trouble in the network or on the way to it. A separate test with the agent's tab left in the background had one failed wallet read. The `live` workflow repeats them on clean machines; it has not been run yet.
+These are small numbers from one place, and every run is in them, also the bad ones. On 25 December no web visit read a wallet. For the first of those hours the network had trouble too: exits opened outside Burrow did not work either, and Nym's API answered some requests with 502. Later the command line got 20 of 20 answers in the same hour in which the page got none. On this laptop a local script puts the browser's processes on macOS's background priority, which may be the reason; we have not measured the page on another machine. A separate test with the agent's tab left in the background had one failed wallet read. The `live` workflow repeats them on clean machines; it has not been run yet.
 
-Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and looks for another when it goes silent, also while nobody is asking. It keeps asking the old one until the new one works, because it may only have been slow. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
+Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and looks for another when it goes silent, also while nobody is asking. It keeps asking the old one until the new one works, because it may only have been slow. On the command line, if five exits in a row fail while somebody is asking, the agent starts a fresh process with the same address: we saw one process fail for 16 minutes while new ones found exits at once. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
 
 ## How it stays off clearnet
 

@@ -82,17 +82,26 @@ async function serve() {
   say(`guard on: only the Nym API and its ${guard.gateways} entry gateways can be reached`);
   if (!opt.mcp) {
     const { createBnbAgent } = await import('../src/mcp.mjs');
-    const { createExit } = await import('../src/exit.mjs');
-    handle = createBnbAgent({ fetch: createExit({
+    const { createExit, needsFreshProcess } = await import('../src/exit.mjs');
+    let asked = 0;
+    let sinceWorking = 0; // copies of the tunnel client opened before the last exit that worked
+    let viaExit;
+    viaExit = createExit({
       limit: 1,
       onReplace: () => { say('that Nym exit did not answer in time, looking for another'); },
       async open() {
-        if (tunnelCopies() > 30) { say('many exits used, starting a fresh process'); process.exit(75); } // each copy keeps some memory
+        if (needsFreshProcess({ copies: tunnelCopies(), failed: tunnelCopies() - sinceWorking, working: viaExit?.ready(), upMs: process.uptime() * 1000, askedMsAgo: Date.now() - asked })) {
+          say('no exit works in this process, starting a fresh one');
+          await leave(); // so that the gateway lets the same address in again at once
+          process.exit(75);
+        }
         const exit = await openExitTunnel({ log: say });
+        sinceWorking = tunnelCopies();
         say('a working Nym exit is open');
         return Object.assign((...a) => exit.send(...a), { close: () => exit.close() });
       },
-    }) });
+    });
+    handle = createBnbAgent({ fetch: (...a) => { asked = Date.now(); return viaExit(...a); } });
   }
   let heard = Date.now();
   let node;

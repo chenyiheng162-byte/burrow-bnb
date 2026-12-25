@@ -74,7 +74,7 @@ function save() { // after every round, so that a run that is stopped keeps what
   result.callerTcp = contacts.list.map(({ address, ...c }) => c);
   for (const c of result.agent.openedTcp) delete c.address;
   result.callerRefused = guard.blocked;
-  result.exitsReplaced = agentLog.join('').split('went silent').length - 1;
+  result.exitsReplaced = agentLog.join('').split('looking for another').length - 1;
   result.summary = FLOWS.map(([flow]) => {
     const pick = (route) => { const s = result.samples.filter((x) => x.route === route && x.flow === flow); const ok = s.filter((x) => x.ok).map((x) => x.ms); return s.length ? { ok: ok.length, of: s.length, medianMs: ok.length ? med(ok) : null, worstMs: ok.length ? Math.max(...ok) : null } : null; };
     return { flow, direct: pick('direct'), burrow: pick('burrow') };

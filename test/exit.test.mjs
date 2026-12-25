@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createMixRpc } from '../src/transport.mjs';
-import { createExit, openWorkingExit } from '../src/exit.mjs';
+import { createExit, openWorkingExit, needsFreshProcess } from '../src/exit.mjs';
 
 const silent = () => new Promise(() => {});
 const works = (name) => async () => new Response(name);
@@ -100,7 +100,7 @@ function copies(...kinds) {
 test('exits that fail are followed by others, each with its own identity, and the first that answers is kept', async () => {
   const { load, seen } = copies('silent', 'down', 'wrong', 'works');
   const said = [];
-  const exit = await openWorkingExit(load, { every: 1000, ms: 1000, log: (s) => said.push(s) });
+  const exit = await openWorkingExit(load, { every: 1000, ms: 1000, pause: 1, log: (s) => said.push(s) });
   assert.equal((await (await exit.send()).json()).result, '0x38');
   assert.equal(new Set(seen.ids).size, 4);
   assert.match(said.join(), /gateway down.*wrong answer/);
@@ -119,7 +119,7 @@ test('a slow exit is not cut off when more are opened, and a later winner is clo
 
 test('it gives up after the last exit', async () => {
   const { load, seen } = copies(...Array(9).fill('down'));
-  await assert.rejects(openWorkingExit(load, { every: 5, ms: 10 }), /no working Nym exit/);
+  await assert.rejects(openWorkingExit(load, { every: 1000, ms: 10, pause: 1 }), /no working Nym exit/);
   assert.equal(seen.loaded, 5);
 });
 
@@ -140,4 +140,34 @@ test('an exit that died while nobody asked is replaced before the next question'
   f.stop();
   assert.equal(opened, 2);
   assert.equal((await f('https://x.example')).status, 200);
+});
+
+test('a process in which no exit works is replaced only after a full round, and only while somebody asks', () => {
+  const stuck = { copies: 5, failed: 5, working: false, upMs: 140_000, askedMsAgo: 60_000 };
+  assert.equal(needsFreshProcess(stuck), true);
+  assert.equal(needsFreshProcess({ ...stuck, failed: 4 }), false);
+  assert.equal(needsFreshProcess({ ...stuck, working: true }), false); // the old exit came back meanwhile
+  assert.equal(needsFreshProcess({ ...stuck, upMs: 20_000 }), false); // five quick refusals: Nym is down
+  assert.equal(needsFreshProcess({ ...stuck, askedMsAgo: 600_000 }), false);
+  assert.equal(needsFreshProcess({ copies: 31, failed: 0, upMs: 1e9, askedMsAgo: 1e9 }), true); // each copy keeps some memory
+});
+
+test('when the slow exit has come back, no second replacement is tried after the first one failed', async () => {
+  let opened = 0;
+  let asked = 0;
+  const slow = async () => (++asked === 1 ? silent() : new Response('old'));
+  const f = createExit({ timeoutMs: 10, limit: 1, open: async (n) => { opened++; if (!n) return slow; await new Promise((r) => setTimeout(r, 20)); throw new Error('down'); } });
+  await assert.rejects(f('x'), /no reply/);
+  assert.equal(await (await f('x')).text(), 'old');
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal(opened, 2);
+  assert.equal(await (await f('x')).text(), 'old');
+});
+
+test('when every exit is refused at once, the attempts are spread out instead of used up', async () => {
+  const { load, seen } = copies('down', 'down', 'down', 'works');
+  const at = Date.now();
+  await openWorkingExit(load, { every: 5000, ms: 1000, pause: 40 });
+  assert.ok(Date.now() - at >= 75, `took ${Date.now() - at} ms`); // refused twice at 0, then after 40 and after 80 ms
+  assert.equal(seen.loaded, 4);
 });

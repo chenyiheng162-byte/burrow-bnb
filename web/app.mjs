@@ -202,7 +202,7 @@ $('ask').onsubmit = async (ev) => {
   } catch (e) {
     settled();
     const noExit = /mixnet attempts failed|no working Nym exit|no reply from the Nym exit|exit did not open/i.test(String(e?.message));
-    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. It keeps looking; ask again in a minute, or ask what it knows about you, which needs no exit. (${short(e)})` : short(e));
+    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. Ask again and it tries other exits, or ask what it knows about you, which needs no exit. (${short(e)})` : short(e));
     offerRecording('call-status', 'Here is the same question on a day when an exit worked.');
   } finally { $('send').disabled = false; }
 };

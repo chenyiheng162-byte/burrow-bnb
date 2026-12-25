@@ -41,7 +41,7 @@ export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_0
       coming = undefined;
       misses = 0;
       working = true;
-    }, () => { if (left > 1) replace(left - 1); else coming = undefined; });
+    }, () => { coming = undefined; if (left > 1 && !working) replace(left - 1); }); // the old one may have come back
   };
   start();
   let last = Date.now();
@@ -78,6 +78,13 @@ export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_0
   return Object.assign(exitFetch, { ready: () => working, stop: () => clearInterval(keep) });
 }
 
+// All copies of the client share one thread of a Node process, and a process in which several failed can
+// stay without an exit while a new one finds it at once (docs/ROUTING_REPORT.md, live-local-5). So after
+// one full round of failures the agent starts again with the same address, but only while somebody is
+// asking and the old exit does not answer either, and not in the first two minutes: when Nym itself is down, new processes would not help.
+export const needsFreshProcess = ({ copies, failed, working, upMs, askedMsAgo }) =>
+  copies > 30 || (failed >= 5 && !working && upMs > 120_000 && askedMsAgo < 180_000);
+
 // Without its own id every tab and every copy would share one Nym identity, and the
 // gateway turns the second one away. The client tries up to three exits by itself.
 const options = () => ({ clientId: `burrow-exit-${crypto.randomUUID()}`, connectTimeoutMs: 40_000, iprAttemptTimeoutMs: 13_000, iprMaxAttempts: 3, dnsTimeoutMs: 20_000 });
@@ -89,9 +96,10 @@ async function prove(send) {
 }
 
 // Opens two exits side by side, then one more every `every` ms while none has worked, and keeps
-// the first that does. Slow ones are not cut off early: an exit can need 40 s for its first answer.
+// the first that does. After a failure the next one waits a little longer each time: when Nym's API is busy
+// it refuses within a second or two, and all attempts would be gone in a few seconds. Slow ones are not cut off early: an exit can need 40 s for its first answer.
 // load() gives a fresh copy of Nym's tunnel client: { setup(options), send(url, init), close() }.
-export function openWorkingExit(load, { first = 2, most = 5, every = 20_000, ms = 75_000, log = () => {} } = {}) {
+export function openWorkingExit(load, { first = 2, most = 5, every = 20_000, ms = 75_000, pause = 3000, log = () => {} } = {}) {
   return new Promise((yes, no) => {
     let started = 0;
     let failed = 0;
@@ -116,7 +124,7 @@ export function openWorkingExit(load, { first = 2, most = 5, every = 20_000, ms 
         work.catch(() => {}).then(() => copy?.close()).catch(() => {});
         if (over) return;
         log(`a Nym exit did not work: ${String(e?.message ?? e).split('\n')[0].slice(0, 120)}`);
-        if (++failed === most) { over = true; no(new Error('no working Nym exit found')); } else if (started < most) one();
+        if (++failed === most) { over = true; no(new Error('no working Nym exit found')); } else setTimeout(() => { if (!over && started < most) one(); }, pause * failed);
       } finally { clearTimeout(timer); }
     };
     for (let i = 0; i < first; i++) one();

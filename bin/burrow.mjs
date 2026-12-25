@@ -9,6 +9,8 @@ import { childEnv, endWithParent, withoutProxy } from '../src/noproxy.mjs';
 
 const USAGE = `burrow: a public identity and no public address for BNB Chain agents
 
+  burrow demo
+      See it work: an agent and a caller, two processes on this machine, over the live mixnet. No key, no wallet.
   burrow serve [--mcp http://127.0.0.1:3000/mcp --tools NAME,NAME|all] [--state FILE] [--connections FILE]
       Put an agent behind a Nym address. Without --mcp it serves the built-in BNB Chain tools.
       Anybody who has the address can call it. --tools says which tools of your server they may use.
@@ -36,11 +38,12 @@ const quietWasm = () => { for (const k of ['log', 'info', 'debug', 'warn']) cons
 const fail = (e) => { say(String(e?.message ?? e).split('\n')[0]); process.exit(1); };
 
 if (opt.help || !command) { console.log(USAGE); process.exit(command || opt.help ? 0 : 2); }
-if (['serve', 'call', 'connect'].includes(command)) await withoutProxy();
+if (['demo', 'serve', 'call', 'connect'].includes(command)) await withoutProxy();
 let bye = () => process.exit(0); // serve makes this say goodbye to the gateway first
 endWithParent(() => bye());
 try {
-  if (command === 'serve') await (opt.child ? serve() : supervise());
+  if (command === 'demo') process.exit(await (await import('../src/demo.mjs')).demo(fileURLToPath(import.meta.url), { print: (s) => console.log(plain(s)) }) ? 0 : 1);
+  else if (command === 'serve') await (opt.child ? serve() : supervise());
   else if (command === 'call') await call();
   else if (command === 'connect') await connect();
   else if (command === 'card') await card();

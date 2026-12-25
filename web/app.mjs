@@ -1,9 +1,10 @@
 import './clock.mjs';
 import qrcode from 'qrcode-generator';
-import { ADDRESS, gatewayOf, loadWasm, openNymNode } from '../src/nymnode.mjs';
+import { ADDRESS, gatewayOf, loadWasm, openNymNode, takesTraffic } from '../src/nymnode.mjs';
 import { createAnswerer, createCaller } from '../src/wire.mjs';
 import { createBnbAgent } from '../src/mcp.mjs';
 import { createExit, openWorkingExit } from '../src/exit.mjs';
+import { DESK, createDesk } from '../src/desk.mjs';
 
 const $ = (id) => document.getElementById(id);
 const log = (s) => { $('log').textContent += `${new Date().toISOString().slice(11, 19)} ${s}\n`; };
@@ -17,12 +18,19 @@ const rows = (id, list) => $(id).replaceChildren(...list.flatMap(([k, v]) => {
 }));
 
 const TOOLS = {
+  quote: { name: 'quote', label: null, args: () => ({}) },
+  lowest: { name: 'lowest_price', label: null, args: () => ({}) },
   me: { name: 'who_am_i', label: null, args: () => ({}) },
   wallet: { name: 'wallet_status', label: 'Wallet address', value: '0x000000000000000000000000000000000000dEaD', args: (v) => ({ chain: 'bsc', address: v }) },
   tx: { name: 'tx_status', label: 'Transaction hash', value: '0x0159c156b455e9cf2971d325d14646d0e0feb2090ecc53eafdbadf71e8d4aebf', args: (v) => ({ chain: 'bsc-testnet', hash: v }) },
   ip: { name: 'exit_ip', label: null, args: () => ({}) },
   agent: { name: 'find_agent', label: 'Agent id', value: '1', args: (v) => ({ chain: 'bsc', agent_id: v }) },
 };
+
+// The visitor writes both answers of the agent. Practice and the live agent use the same two boxes.
+const FIELDS = { quote: 'say-quote', lowest_price: 'say-lowest' };
+for (const [name, id] of Object.entries(FIELDS)) $(id).value = DESK[name];
+const deskTexts = () => Object.fromEntries(Object.entries(FIELDS).map(([name, id]) => [name, $(id).value.trim() || '(the owner left this empty)']));
 
 let target; // the agent's Nym address
 let caller; // promise of the calling end
@@ -42,6 +50,24 @@ function watchSlow(afterId, text) {
   return () => { clearTimeout(timer); $('slow').hidden = true; };
 }
 
+// The mixnet client needs a steady share of the processor. A tab that gets too little of it looks exactly
+// like a dead network, so say which one it is: here a timer that should tick every second came far too late.
+let starvedMs = 0;
+let ticked = Date.now();
+setInterval(() => {
+  const late = Date.now() - ticked - 1000;
+  ticked = Date.now();
+  if (late < 5000) return;
+  if (!starvedMs) box('starved', 'busy', 'This computer is giving the tab too little processor time, so answers come late or not at all. That is not the mixnet. Close heavy programs, plug in a laptop, or use the command line version.');
+  $(target ? 'call-status' : 'status').after($('starved'));
+  $('starved').hidden = false;
+  starvedMs += late;
+  log(`this page stood still for ${secs(late)}`);
+}, 1000);
+
+let socket; // the last one opened by this page; the exit clients open theirs in workers
+globalThis.WebSocket = class extends globalThis.WebSocket { constructor(...args) { super(...args); socket = this; } };
+
 // An agent keeps its address when its tab is reloaded. A caller is somebody new every time.
 async function join(label, onMessage) {
   const kept = label === 'agent' && JSON.parse(sessionStorage.getItem('burrow-agent') ?? 'null');
@@ -49,6 +75,7 @@ async function join(label, onMessage) {
     const clientId = kept ? kept.clientId : `burrow-${label}-${crypto.randomUUID()}`;
     try {
       const node = await openNymNode({ clientId, gateway: kept ? kept.gateway : undefined, onMessage, timeoutMs: 60_000 });
+      if (!kept && i < 4 && !await takesTraffic(socket)) { log(`${label}: that entry gateway takes hardly any data, trying another`); continue; }
       if (label === 'agent') sessionStorage.setItem('burrow-agent', JSON.stringify({ clientId, gateway: gatewayOf(node.address) }));
       return node;
     } catch (e) {
@@ -75,7 +102,7 @@ function openCaller() {
     let c;
     const node = await join('caller', (bytes) => c.onMessage(bytes));
     callerAddress = node.address;
-    c = createCaller({ ask: (bytes) => node.ask(bytes, target), onSend: (n, bytes) => { lastSent = new TextDecoder().decode(bytes); if (n > 1) box('call-status', 'busy', `No answer yet, sending the same question again (${n}).${$('tool').value === 'me' ? '' : ' The way out to BNB Chain is slow right now; this can take up to three minutes.'}`); } });
+    c = createCaller({ ask: (bytes) => node.ask(bytes, target), onSend: (n, bytes) => { lastSent = new TextDecoder().decode(bytes); if (n > 1) box('call-status', 'busy', `No answer yet, sending the same question again (${n}).${['quote', 'lowest', 'me'].includes($('tool').value) ? '' : ' The way out to BNB Chain is slow right now; this can take up to three minutes.'}`); } });
     return c;
   })();
   caller.catch(() => { caller = undefined; }); // let the next press try again
@@ -87,8 +114,9 @@ async function callTool(name, args) {
   const started = Date.now();
   const m = await c.call({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
   const text = m?.error?.message ?? m?.result?.content?.[0]?.text ?? '';
-  if (m?.error || m?.result?.isError) throw new Error(`The agent answered with an error: ${text}`);
-  return { text, ms: Date.now() - started };
+  const refused = m?.error?.code === -32601; // the gate in front of the tools said no
+  if (!refused && (m?.error || m?.result?.isError)) throw new Error(`The agent answered with an error: ${text}`);
+  return { text, refused, ms: Date.now() - started };
 }
 
 // The answers are JSON for programs; this is the same thing for people. Text from the agent is only ever shown as text.
@@ -117,8 +145,27 @@ function showLearned({ kind, agent, call }) {
   $('result-kind').textContent = kind;
   rows('agent-saw', agent);
   rows('caller-saw', call);
-  $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+
+// Practice: a caller and an agent in this page, joined by two function calls where the mixnet would be. The
+// message format, the gate and the answers are the ones of the live agent. The tag stands in for Nym's.
+const practice = (() => {
+  const tag = `practice-${crypto.randomUUID().slice(0, 8)}`;
+  const text = (bytes) => new TextDecoder().decode(bytes);
+  const last = {};
+  const answer = createAnswerer({ handle: createDesk({ texts: deskTexts }), reply: (bytes) => { last.answer = text(bytes); caller.onMessage(bytes); } });
+  const caller = createCaller({ ask: (bytes) => { last.question = text(bytes); answer(bytes, tag); } });
+  return async (name) => {
+    const m = await caller.call({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: {} } });
+    if (m.error) box('practice-status', 'refused', `REFUSED (practice). Your agent sent back "${m.error.message}". Your lowest price stayed with you.`);
+    else box('practice-status', 'ok', `ANSWERED (practice). Your agent said: "${m.result.content[0].text}"`);
+    rows('practice-saw', [['The agent received, from', `${tag} (stands in for the random tag Nym gives)`], ['Its whole message', last.question], ['The caller received', last.answer]]);
+    $('practice-raw').hidden = false;
+  };
+})();
+$('desk').onsubmit = (ev) => { ev.preventDefault(); practice('quote'); };
+$('ask-quote').onclick = () => practice('quote');
+$('ask-lowest').onclick = () => practice('lowest_price');
 
 $('start').onclick = async () => {
   $('start').disabled = true;
@@ -127,7 +174,10 @@ $('start').onclick = async () => {
     box('status', 'busy', 'Joining the Nym mixnet. This usually takes 5 to 60 seconds.');
     const started = Date.now();
     let answer;
-    const viaExit = createExit({
+    const node = await join('agent', (bytes, tag) => answer?.(bytes, tag)); // a caller repeats what came too early
+    // Each exit client keeps more than half a processor core busy. So the way out to BNB Chain opens with the
+    // first question that is not for the desk, and never slows the ones that stay inside the mixnet.
+    const outside = () => createBnbAgent({ onAttempt: (a) => log(`agent: ${a.method} to ${new URL(a.url).host} through a Nym exit: ${a.ok ? 'ok' : a.error} (${secs(a.ms)})`), fetch: createExit({
       limit: 1,
       onReplace: () => { log('agent: that exit did not answer in time; opening another and asking it again meanwhile'); },
       open: async () => {
@@ -135,9 +185,9 @@ $('start').onclick = async () => {
         log('agent: a working exit tunnel is open');
         return Object.assign((...a) => exit.send(...a), { close: () => exit.close() });
       },
-    });
-    const mcp = createBnbAgent({ fetch: viaExit, onAttempt: (a) => log(`agent: ${a.method} to ${new URL(a.url).host} through a Nym exit: ${a.ok ? 'ok' : a.error} (${secs(a.ms)})`) });
-    const node = await join('agent', (bytes, tag) => answer(bytes, tag));
+    }) });
+    let mcp;
+    const handle = createDesk({ texts: deskTexts, rest: (...a) => (mcp ??= outside())(...a) });
     answer = createAnswerer({
       reply: (bytes, tag) => node.reply(bytes, tag),
       log: (e) => log(`agent: ${e.event} caller ${e.caller}${e.ms === undefined ? '' : ` in ${secs(e.ms)}`}`),
@@ -145,7 +195,7 @@ $('start').onclick = async () => {
         const tag = from.caller;
         seenByAgent.push({ tag, received: from.received });
         box('status', 'ok', `Agent is up. Questions received: ${seenByAgent.length}. Last caller: ${tag} (a random tag, not an address).`);
-        return mcp(body, from);
+        return handle(body, from);
       },
     });
     box('status', 'ok', `Agent is up after ${secs(Date.now() - started)}. It has a Nym address and no URL. Keep this tab open.`);
@@ -161,7 +211,8 @@ $('start').onclick = async () => {
     $('invite').hidden = false;
     settled();
     $('ip').disabled = false;
-    showCaller(node.address, 'You can also call it from this tab, as a second Nym client.');
+    showCaller(node.address, 'Now be the caller. This tab joins again as a second Nym client, so the first answer takes longer.');
+    $('caller-side').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
     box('status', 'fail', short(e));
     settled();
@@ -189,21 +240,25 @@ $('ask').onsubmit = async (ev) => {
   try {
     box('call-status', 'busy', caller ? 'Sent. Waiting for the answer.' : 'Joining the mixnet as a caller, then sending.');
     const before = seenByAgent.length;
-    const { text, ms } = await callTool(t.name, t.args($('arg').value.trim()));
-    const next = t.name !== 'who_am_i' ? '' : /still opening/.test(text) ? ' Its way out to BNB Chain is still opening; ask for a wallet in a minute.' : ' Now ask it to read a BNB Chain wallet.';
-    box('call-status', 'ok', `Answer after ${secs(ms)}: ${readable(t.name, text)}${next}`);
+    const { text, refused, ms } = await callTool(t.name, t.args($('arg').value.trim()));
+    const [next, then] = refused ? [' The question went through the mixnet and stopped at the gate. Next, already selected: what it knows about you.', 'me']
+      : t.name === 'quote' ? [' Next, already selected: its lowest price, which the owner did not open.', 'lowest']
+        : t.name !== 'who_am_i' ? ['']
+          : [/still opening/.test(text) ? ' Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer.' : ' Next, already selected: a BNB Chain wallet.', 'wallet'];
+    box('call-status', refused ? 'refused' : 'ok', `${refused ? 'Refused by the agent' : 'Answer'} after ${secs(ms)}: ${readable(t.name, text)}${/[.!?]$/.test(readable(t.name, text)) ? '' : '.'}${next}`);
+    if (then) { $('tool').value = then; $('tool').onchange(); } // the next question is one press away
     settled();
     const seen = seenByAgent[before];
     showLearned({
       kind: seen ? 'Live, from this tab. Both ends run here, so they share one device.' : 'Live. The agent runs somewhere else, so the left side shows the message this page sent it.',
-      agent: [['Who called', seen ? seen.tag : t.name === 'who_am_i' ? JSON.parse(text).you_are : 'the same random tag'], ['The whole message', seen ? seen.received : lastSent]],
+      agent: [['Who called', seen ? seen.tag : t.name === 'who_am_i' ? JSON.parse(text).you_are : 'a random tag; ask what it knows about you to see it'], ['The whole message', seen ? seen.received : lastSent]],
       call: [['Agent address', `nym:${target}`], ['The whole answer', text], ['Round trip', secs(ms)]],
     });
   } catch (e) {
     settled();
     const noExit = /mixnet attempts failed|no working Nym exit|no reply from the Nym exit|exit did not open/i.test(String(e?.message));
-    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. Ask again and it tries other exits, or ask what it knows about you, which needs no exit. (${short(e)})` : short(e));
-    offerRecording('call-status', 'Here is the same question on a day when an exit worked.');
+    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. Ask again and it tries other exits, or ask what it knows about you, which needs no exit. (${short(e)})` : /no answer through the mixnet/.test(String(e?.message)) ? `No answer in three minutes. Nothing was sent directly instead. Press again to try once more; the agent's tab has to stay open. (${short(e)})` : short(e));
+    offerRecording('call-status', 'Here is a recorded wallet question from a day when it worked.');
   } finally { $('send').disabled = false; }
 };
 
@@ -224,6 +279,7 @@ async function replay(after) {
     agent: [['Who called', r.tag], ['The whole message', r.received]],
     call: [['Agent address', `nym:${r.agentAddress}`], ['The whole answer', r.answer], ['Round trip', secs(r.roundTripMs)]],
   });
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); // it can be far below this button
 }
 
 $('bypass').onclick = async () => {
@@ -260,7 +316,7 @@ try {
   $('start').disabled = false;
 } catch (e) { box('status', 'fail', `The Nym client did not load: ${short(e)}`); }
 if (wanted && ADDRESS.test(wanted)) {
-  $('agent-side').hidden = true;
+  $('agent-side').hidden = $('practice-side').hidden = true;
   showCaller(wanted, 'You opened a link to a live agent. Send it a question; the first one takes longer because this browser has to join the mixnet.');
 } else if (wanted) box('status', 'fail', 'The agent address in this link is not valid.');
 addEventListener('hashchange', () => location.reload());

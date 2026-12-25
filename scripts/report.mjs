@@ -31,7 +31,7 @@ const out = [
   ...runs.map((r) => `| ${r.f} | ${secs(r.agentJoinMs)} | ${secs(r.callerJoinMs)} | ${count(r.agent.openedTcp.map((c) => kind(c.target)))} | ${r.agent.refused.length} | ${r.agent.listeningSockets} | ${count(r.callerTcp.filter((c) => c.phase !== 'direct baseline').map((c) => kind(c.target)))} |`),
   '',
   ...(web.length ? [
-    `Web page, two separate browser profiles, two questions each. "What do you know about me" stays inside the mixnet: ${web.filter((v) => v.first === 'answered').length} answered of ${web.length} visits. A BSC wallet read through an exit: ${web.filter((v) => v.outcome === 'answered').length} of ${web.length}.`,
+    `Web page, two separate browser profiles, one after the other. The first question, which stays inside the mixnet: ${web.filter((v) => v.first === 'answered').length} answered of ${web.length} visits. A BSC wallet read through an exit: ${web.filter((v) => v.outcome === 'answered').length} of ${web.length}. Runs 13 and later also ask for the tool that is not open: refused by the agent in ${web.filter((v) => v.lowest?.state === 'refused').length} of ${web.filter((v) => v.lowest).length}.`,
     '',
     '| Raw file | Agent tab up after | First answer after, with joining the mixnet | Wallet answer after | Wallet read | Caller\'s Nym address found in what the agent received |',
     '|---|---|---|---|---|---|',

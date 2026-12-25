@@ -39,6 +39,17 @@ const withTimeout = (p, ms, what) => {
     .finally(() => clearTimeout(t));
 };
 
+// Nym's client sends about 120 KB a second, cover traffic included, and picks its entry gateway at random. Some
+// gateways accept the connection and then hardly take anything: megabytes pile up in the WebSocket and every
+// question waits behind them. So a new client is watched for a moment, and dropped if that queue only grows.
+export async function takesTraffic(socket, { ms = 3000, limit = 100_000 } = {}) {
+  if (!socket) return true;
+  await new Promise((r) => { setTimeout(r, ms); });
+  if (socket.bufferedAmount < limit) return true;
+  socket.close();
+  return false;
+}
+
 // onMessage(bytes, tag): tag is base58 text when the sender allows a reply, else undefined.
 // The entry gateway is part of the address, and the client picks a new one on every start
 // unless told otherwise, so keeping an address means passing the same clientId and gateway.

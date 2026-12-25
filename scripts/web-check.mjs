@@ -1,5 +1,5 @@
 // Opens the page in two separate headless Chrome profiles (muted): one becomes the agent, the
-// other opens its caller link and asks two questions: what the agent knows about it, then a BSC wallet. Records times and what each side saw.
+// other opens its caller link and asks for its quote, its lowest price (which has to be refused), what it knows about the caller, then a BSC wallet. Records times and what each side saw.
 //   node scripts/web-check.mjs [visits] [out.json]      DEMO=<url> tests a published copy
 // SHOTS=<dir> also saves screenshots; LOCAL_ONLY=1 checks only what needs no mixnet.
 import { spawn } from 'node:child_process';
@@ -29,7 +29,7 @@ if (!demo) {
 }
 
 const tmp = mkdtempSync(join(tmpdir(), 'burrow-web-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--mute-audio', '--disable-gpu', '--no-first-run', '--no-proxy-server', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--mute-audio', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-default-browser-check', '--disable-features=OptimizationGuideModelDownloading,OptimizationHints,OptimizationTargetPrediction', '--no-proxy-server', 'about:blank'], { stdio: 'ignore' });
 const gone = once(chrome, 'exit').catch(() => {});
 let wsUrl;
 for (let i = 0; i < 480 && !wsUrl; i++) {
@@ -60,15 +60,20 @@ async function open(url, width = 1280, height = 800) {
     close: () => send('Target.disposeBrowserContext', { browserContextId }),
   };
 }
-const ended = (elId) => `(() => { const e = document.getElementById('${elId}'); return ['ok','fail'].includes(e?.dataset.state) ? { state: e.dataset.state, text: e.textContent } : null; })()`;
+const ended = (elId) => `(() => { const e = document.getElementById('${elId}'); return ['ok','fail','refused'].includes(e?.dataset.state) ? { state: e.dataset.state, text: e.textContent } : null; })()`;
 const click = (elId) => `document.getElementById('${elId}').click(), true`;
 const LIMIT = 8 * 60_000;
 
 async function local() {
-  const p = await open(demo, 375, 812);
+  const p = await open(demo, 390, 844);
   const r = {};
   r.ready = Boolean(await p.until(`document.getElementById('start').disabled === false`, 120_000));
   await p.shot('phone-first');
+  const press = async (id) => { await p.js(click(id)); await sleep(300); return p.js(`({ state: document.getElementById('practice-status').dataset.state, text: document.getElementById('practice-status').textContent })`); };
+  await p.js(`document.getElementById('say-quote').value = 'My own words.', true`);
+  r.practiceQuote = await press('ask-quote');
+  r.practiceRefused = await press('ask-lowest');
+  await p.shot('phone-practice');
   await p.js(click('bypass'));
   r.bypass = await p.until(ended('check-status'), 20_000);
   await p.js(click('replay'));
@@ -108,14 +113,22 @@ async function visit() {
     await agent.shot('desktop-agent');
     caller = await open(await agent.js(`document.getElementById('link').href`));
     await caller.until(`document.getElementById('status').dataset.state === 'idle' && document.getElementById('status').textContent.startsWith('Ready') && !document.getElementById('caller-side').hidden`, 120_000);
+    const ask = (what) => caller.js(`(() => { const s = document.getElementById('tool'); s.value = '${what}'; s.onchange(); document.getElementById('send').click(); return true; })()`);
     t = Date.now();
-    await caller.js(click('send'));
+    await ask('quote');
     const first = await caller.until(ended('call-status'), LIMIT);
     r.answerMs = Date.now() - t; // includes the caller joining the mixnet
     r.first = first?.state === 'ok' ? 'answered' : 'no answer';
     r.firstText = first?.text;
     await caller.shot('desktop-caller-first');
-    await caller.js(`(() => { const s = document.getElementById('tool'); s.value = 'wallet'; s.onchange(); document.getElementById('send').click(); return true; })()`);
+    for (const what of ['lowest', 'me']) {
+      t = Date.now();
+      await ask(what);
+      const e = await caller.until(ended('call-status'), LIMIT);
+      r[what] = { state: e?.state, ms: Date.now() - t, text: e?.text };
+      await caller.shot(`desktop-caller-${what}`);
+    }
+    await ask('wallet');
     t = Date.now();
     const got = await caller.until(ended('call-status'), LIMIT);
     r.chainMs = Date.now() - t;
@@ -145,4 +158,4 @@ await gone;
 server?.close();
 rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 const l = results.local;
-process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && l.blockedOffer && l.blockedReplay === 'ok' && !l.overflow ? 0 : 1);
+process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && l.blockedOffer && l.blockedReplay === 'ok' && !l.overflow && l.practiceQuote?.text.includes('My own words.') && l.practiceRefused?.state === 'refused' ? 0 : 1);

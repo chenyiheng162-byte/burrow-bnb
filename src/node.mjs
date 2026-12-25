@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { openWorkingExit } from './exit.mjs';
 import { armGuard } from './guard.mjs';
-import { NYM_API, gatewayOf, loadWasm, openNymNode } from './nymnode.mjs';
+import { NYM_API, gatewayOf, loadWasm, openNymNode, takesTraffic } from './nymnode.mjs';
 import { loadState, saveState } from './state.mjs';
 
 // Every host this process asks for by name, with the phase it happened in.
@@ -18,6 +18,7 @@ diagnostics.channel('net.client.socket').subscribe(({ socket }) => {
   socket.once('connect', () => { entry.target = `${entry.target === 'unknown' ? socket.remoteAddress : entry.target}:${socket.remotePort}`; });
 });
 
+const hostOf = new Map(); // a gateway's key, which addresses contain, to its host name
 // Arms the guard first, then asks the Nym API which entry gateways exist and allows those.
 export async function guardProcess(opt) {
   const guard = armGuard(opt);
@@ -25,7 +26,9 @@ export async function guardProcess(opt) {
   for (let i = 1; !list; i++) {
     try {
       const r = await fetch(`${NYM_API}/v1/unstable/nym-nodes/skimmed/entry-gateways/all`, { signal: AbortSignal.timeout(20_000), redirect: 'error' });
-      list = gatewayList(await r.json());
+      const reply = await r.json();
+      list = gatewayList(reply);
+      for (const n of reply.nodes.data) hostOf.set(n?.ed25519_identity_pubkey, n?.entry?.hostname);
     } catch (e) { if (i === 4) throw new Error(`could not read the gateway list from the Nym API: ${e.cause?.message ?? e.message}`); }
   }
   guard.allow(list);
@@ -81,6 +84,11 @@ export async function startNode({ stateFile, onMessage, log = () => {} }) {
       clientId = kept?.clientId ?? `burrow-${crypto.randomUUID()}`;
       const n = await openNymNode({ clientId, gateway: kept && gatewayOf(kept.address), onMessage });
       if (kept && n.address !== kept.address) throw new Error(`came back as another address, ${n.address}`);
+      if (!kept) {
+        const host = hostOf.get(gatewayOf(n.address));
+        const mine = [...sockets].filter((w) => host && new URL(w.url).hostname === host).at(-1);
+        if (!await takesTraffic(mine)) throw new Error('that entry gateway takes hardly any data, trying another');
+      }
       return n;
     }, { kept: Boolean(kept), log });
     if (stateFile && !kept) await saveState(stateFile, clientId, node.address);

@@ -9,6 +9,7 @@ import { promisify } from 'node:util';
 import { loadState, saveState } from '../src/state.mjs';
 import { armGuard } from '../src/guard.mjs';
 import { gatewayList, joinWith } from '../src/node.mjs';
+import { takesTraffic } from '../src/nymnode.mjs';
 import { dropProxyVariables } from '../src/noproxy.mjs';
 
 const done = (r) => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
@@ -108,4 +109,14 @@ test('when the outer process is killed hard, the inner one ends too', async (t) 
   const alive = () => { try { process.kill(inner, 0); return true; } catch { return false; } };
   for (let i = 0; i < 200 && alive(); i++) await new Promise((r) => setTimeout(r, 50));
   assert.equal(alive(), false);
+});
+
+test('a gateway that lets the queue grow is dropped, one that takes the data is kept', async () => {
+  const socket = (bufferedAmount) => ({ bufferedAmount, closed: false, close() { this.closed = true; } });
+  const good = socket(2_000);
+  const bad = socket(370_000);
+  assert.equal(await takesTraffic(good, { ms: 1 }), true);
+  assert.equal(await takesTraffic(bad, { ms: 1 }), false);
+  assert.deepEqual([good.closed, bad.closed], [false, true]);
+  assert.equal(await takesTraffic(undefined, { ms: 1 }), true);
 });

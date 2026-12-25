@@ -14,24 +14,35 @@
 <main>
 <header>
 <h1>An AI agent you can call but cannot locate</h1>
-<p class="lead">Agents normally publish a URL, so everyone can see where they run, and the agent sees where every caller is. A Burrow agent publishes a Nym address instead. Questions and answers stay inside the Nym mixnet, and neither side learns the other's IP.</p>
+<p class="lead">Agents on BNB Chain publish a URL: everyone sees where they run, and they see every caller's IP. A Burrow agent publishes a Nym address instead. Neither side learns the other's IP, and callers get only the tools the owner opens.</p>
 <p class="links"><a href="burrow-demo.mp4">Watch the 90-second video</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb">Source code</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md">Routing report</a></p>
 </header>
 
+<section id="practice-side" aria-labelledby="practice-title">
+<h2 id="practice-title">1. Your agent sells a job. Call it.</h2>
+<form id="desk">
+<div><label for="say-quote">Open to callers: <code>quote</code></label><input id="say-quote" maxlength="200" autocomplete="off"></div>
+<div><label for="say-lowest">For you only: <code>lowest_price</code></label><input id="say-lowest" maxlength="200" autocomplete="off"></div>
+</form>
+<div class="buttons">
+<button id="ask-quote" class="primary">Ask for the quote</button>
+<button id="ask-lowest">Ask for the lowest price</button>
+</div>
+<p id="practice-status" class="box" data-state="idle" role="status">Now you are the caller. Press both. This is practice inside this page: nothing is sent.</p>
+<details id="practice-raw" hidden><summary>What each side received, word for word</summary><dl id="practice-saw"></dl></details>
+</section>
+
 <section id="agent-side" aria-labelledby="live-title">
-<h2 id="live-title">Try it: this tab becomes an agent</h2>
+<h2 id="live-title">2. Now put it on the real Nym mixnet</h2>
+<p class="note">Same agent, same two answers, live. This tab gets a Nym address, usually in 5 to 60 seconds. No wallet.</p>
 <div class="buttons">
 <button id="start" class="primary" disabled>Start an agent in this tab</button>
-<button id="replay">Show a recorded run (3 seconds)</button>
+<button id="replay">Watch a recorded run instead</button>
 </div>
 <p id="status" class="box" data-state="idle" role="status">Loading the Nym client.</p>
+<p id="starved" class="box" role="status" hidden></p>
 <p id="slow" class="box" data-state="busy" role="status" hidden><span></span> <button id="replay-slow" class="small" type="button">Show the recorded run</button></p>
 <p id="replay-status" class="box" data-state="idle" role="status" hidden></p>
-<div id="invite" hidden>
-<p><strong>Call it from another device.</strong> Scan the code or open the link on a phone. No wallet, no install.</p>
-<div id="qr"></div>
-<p><a id="link" target="_blank" rel="noopener">Open the caller page in a new tab</a> <button id="copy" class="small">Copy link</button></p>
-</div>
 </section>
 
 <section id="caller-side" hidden aria-labelledby="call-title">
@@ -40,8 +51,10 @@
 <form id="ask">
 <label for="tool">Ask it to</label>
 <select id="tool">
-<option value="me">say what it knows about me (quickest)</option>
-<option value="wallet">read a BNB Chain wallet</option>
+<option value="quote">tell me its quote</option>
+<option value="lowest">tell me its lowest price (closed)</option>
+<option value="me">say what it knows about me</option>
+<option value="wallet">read a BNB Chain wallet (slower, can fail)</option>
 <option value="tx">check a BSC testnet transaction</option>
 <option value="ip">say which IP the outside world sees for it</option>
 <option value="agent">look up an ERC-8004 agent on BSC</option>
@@ -63,6 +76,12 @@
 <p class="note after">Nym's client gives our code the tag and the text, nothing else. Look for an IP address in either message: there is none.</p>
 </section>
 
+<section id="invite" hidden>
+<p><strong>Call it from another device.</strong> Scan the code or open the link on a phone. That way the two ends really are apart. No wallet, no install.</p>
+<div id="qr"></div>
+<p><a id="link" target="_blank" rel="noopener">Open the caller page in a new tab</a> <button id="copy" class="small">Copy link</button></p>
+</section>
+
 <section aria-labelledby="checks-title">
 <h2 id="checks-title">Check it yourself</h2>
 <div class="buttons">
@@ -80,7 +99,9 @@
 <li>A caller sends a question with single use reply blocks. The agent can answer with them, but cannot read where they lead.</li>
 <li>When the agent needs BNB Chain data, that request leaves through a Nym exit. The RPC node sees the exit's IP.</li>
 </ol>
-<p>On your own machine, <code>burrow serve --mcp http://127.0.0.1:3000/mcp --tools quote,status</code> does this for an MCP server you already have. Callers can use only the tools you name.</p>
+<p>On your own machine, <code>burrow serve --mcp http://127.0.0.1:3000/mcp --tools quote,status</code> does this for an MCP server you already have. Callers can use only the tools you name; part 1 runs the same check.</p>
+<p>See it on your own machine, with the agent and the caller as two processes (Node 22 or later):</p>
+<pre class="cmd">npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz demo</pre>
 <h3 id="flows">Where every request goes</h3>
 <table>
 <thead><tr><th scope="col">Request</th><th scope="col">Route</th><th scope="col">Who sees what</th></tr></thead>

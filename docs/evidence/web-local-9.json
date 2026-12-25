@@ -1,0 +1,111 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false,
+  "blockedOffer": "Still joining. Some networks block Nym. You can watch a recorded run while this goes on. Show the recorded run",
+  "blockedReplay": "ok"
+ },
+ "visits": [
+  {
+   "at": "2026-12-25T02:10:57.438Z",
+   "load": 59.5,
+   "agentUpMs": 20668,
+   "answerMs": 16410,
+   "first": "answered",
+   "firstText": "Answer after 7.0 s: You are 3vLV8cx93ctymUijih7Sft. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 168244,
+   "outcome": "no answer",
+   "text": "The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. It keeps looking; ask again in a minute, or ask what it knows about you, which needs no exit. (The agent answered with an error: eth_call: 2 mixnet attempts failed; nothing was sent in clear)",
+   "agentSaw": [
+    {
+     "tag": "3vLV8cx93ctymUijih7Sft",
+     "received": "{\"v\":1,\"id\":\"3459b19ef6ae25fcb6bcc893a8b7026e\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "3vLV8cx93ctymUijih7Sft",
+     "received": "{\"v\":1,\"id\":\"da1b4dcebb801ceaa4ce7d95cbf9e8c1\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "02:11:05 Ready. Nothing has been sent yet.\n02:11:05 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n02:11:22 Agent is up after 17.0 s. It has a Nym address and no URL. Keep this tab open.\n02:11:24 You can also call it from this tab, as a second Nym client.\n02:11:42 Agent is up. Questions received: 1. Last caller: 3vLV8cx93ctymUijih7Sft (a random tag, not an address).\n02:11:42 agent: answered caller 3vLV8cx93ctymUijih7Sft in 0.0 s\n02:11:50 Agent is up. Questions received: 2. Last caller: 3vLV8cx93ctymUijih7Sft (a random tag, not an address).\n02:12:22 agent: a Nym exit did not work: no answer in time\n02:12:22 agent: a Nym exit did not work: no answer in time\n02:12:42 agent: a Nym exit did not work: no answer in time\n02:13:00 agent: a Nym exit did not work: no answer in time\n02:13:20 agent: a Nym exit did not work: no answer in time\n02:13:21 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (91.1 s)\n02:14:35 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (74.0 s)\n02:14:35 agent: answered caller 3vLV8cx93ctymUijih7Sft in 165.3 s\n02:14:36 agent: a Nym exit did not work: no answer in time\n02:14:36 agent: a Nym exit did not work: no answer in time\n"
+  },
+  {
+   "at": "2026-12-25T02:14:40.417Z",
+   "load": 42.1,
+   "agentUpMs": 13844,
+   "answerMs": 20319,
+   "first": "answered",
+   "firstText": "Answer after 8.0 s: You are 2jeVRrj1afXTThtEvK3fuv. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 168603,
+   "outcome": "no answer",
+   "text": "The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. It keeps looking; ask again in a minute, or ask what it knows about you, which needs no exit. (The agent answered with an error: eth_call: 2 mixnet attempts failed; nothing was sent in clear)",
+   "agentSaw": [
+    {
+     "tag": "2jeVRrj1afXTThtEvK3fuv",
+     "received": "{\"v\":1,\"id\":\"0f4dc7e7a9e27dbd3028766b00337754\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "2jeVRrj1afXTThtEvK3fuv",
+     "received": "{\"v\":1,\"id\":\"8d4e4fe8448008d7bdaad4002156fb1d\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "02:14:46 Ready. Nothing has been sent yet.\n02:14:46 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n02:14:59 Agent is up after 12.8 s. It has a Nym address and no URL. Keep this tab open.\n02:14:59 You can also call it from this tab, as a second Nym client.\n02:15:23 Agent is up. Questions received: 1. Last caller: 2jeVRrj1afXTThtEvK3fuv (a random tag, not an address).\n02:15:23 agent: answered caller 2jeVRrj1afXTThtEvK3fuv in 0.1 s\n02:15:31 Agent is up. Questions received: 2. Last caller: 2jeVRrj1afXTThtEvK3fuv (a random tag, not an address).\n02:16:02 agent: a Nym exit did not work: no answer in time\n02:16:02 agent: a Nym exit did not work: no answer in time\n02:16:22 agent: a Nym exit did not work: no answer in time\n02:16:42 agent: a Nym exit did not work: no answer in time\n02:17:02 agent: a Nym exit did not work: no answer in time\n02:17:02 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (91.3 s)\n02:18:16 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (74.1 s)\n02:18:16 agent: answered caller 2jeVRrj1afXTThtEvK3fuv in 165.6 s\n02:18:17 agent: a Nym exit did not work: no answer in time\n02:18:17 agent: a Nym exit did not work: no answer in time\n"
+  },
+  {
+   "at": "2026-12-25T02:18:20.085Z",
+   "load": 58.1,
+   "agentUpMs": 10941,
+   "answerMs": 19322,
+   "first": "answered",
+   "firstText": "Answer after 6.8 s: You are V4VLkJqcZwCuSM91CfC7Cq. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 167524,
+   "outcome": "no answer",
+   "text": "The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. It keeps looking; ask again in a minute, or ask what it knows about you, which needs no exit. (The agent answered with an error: eth_call: 2 mixnet attempts failed; nothing was sent in clear)",
+   "agentSaw": [
+    {
+     "tag": "V4VLkJqcZwCuSM91CfC7Cq",
+     "received": "{\"v\":1,\"id\":\"336422fee5a79a307d665333c73188e4\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "V4VLkJqcZwCuSM91CfC7Cq",
+     "received": "{\"v\":1,\"id\":\"8d83641b566b9111d10eb2984f709e0e\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "02:18:25 Ready. Nothing has been sent yet.\n02:18:25 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n02:18:33 Agent is up after 8.7 s. It has a Nym address and no URL. Keep this tab open.\n02:18:34 You can also call it from this tab, as a second Nym client.\n02:19:02 Agent is up. Questions received: 1. Last caller: V4VLkJqcZwCuSM91CfC7Cq (a random tag, not an address).\n02:19:02 agent: answered caller V4VLkJqcZwCuSM91CfC7Cq in 0.0 s\n02:19:09 Agent is up. Questions received: 2. Last caller: V4VLkJqcZwCuSM91CfC7Cq (a random tag, not an address).\n02:19:40 agent: a Nym exit did not work: no answer in time\n02:19:40 agent: a Nym exit did not work: no answer in time\n02:20:00 agent: a Nym exit did not work: no answer in time\n02:20:20 agent: a Nym exit did not work: no answer in time\n02:20:40 agent: a Nym exit did not work: no answer in time\n02:20:40 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (91.6 s)\n02:21:54 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (73.5 s)\n02:21:54 agent: answered caller V4VLkJqcZwCuSM91CfC7Cq in 165.3 s\n02:21:55 agent: a Nym exit did not work: no answer in time\n02:21:55 agent: a Nym exit did not work: no answer in time\n"
+  },
+  {
+   "at": "2026-12-25T02:21:56.565Z",
+   "load": 40.5,
+   "agentUpMs": 9307,
+   "answerMs": 12680,
+   "first": "answered",
+   "firstText": "Answer after 4.1 s: You are BVf4YrNrYsmCCELxSFDaRL. That is a random tag, and with your message it is all I received. Its way out to BNB Chain is still opening; ask for a wallet in a minute.",
+   "chainMs": 167923,
+   "outcome": "no answer",
+   "text": "The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. It keeps looking; ask again in a minute, or ask what it knows about you, which needs no exit. (The agent answered with an error: eth_call: 2 mixnet attempts failed; nothing was sent in clear)",
+   "agentSaw": [
+    {
+     "tag": "BVf4YrNrYsmCCELxSFDaRL",
+     "received": "{\"v\":1,\"id\":\"d90147a8fda5cb917b0bd01f5930ec38\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "BVf4YrNrYsmCCELxSFDaRL",
+     "received": "{\"v\":1,\"id\":\"07393eb6b33e3f9e4f58e0c06ce5a073\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false,
+   "agentLog": "02:21:59 Ready. Nothing has been sent yet.\n02:21:59 Joining the Nym mixnet. This usually takes 5 to 60 seconds.\n02:22:08 Agent is up after 8.8 s. It has a Nym address and no URL. Keep this tab open.\n02:22:08 You can also call it from this tab, as a second Nym client.\n02:22:21 Agent is up. Questions received: 1. Last caller: BVf4YrNrYsmCCELxSFDaRL (a random tag, not an address).\n02:22:21 agent: answered caller BVf4YrNrYsmCCELxSFDaRL in 0.0 s\n02:22:25 Agent is up. Questions received: 2. Last caller: BVf4YrNrYsmCCELxSFDaRL (a random tag, not an address).\n02:23:15 agent: a Nym exit did not work: no answer in time\n02:23:15 agent: a Nym exit did not work: no answer in time\n02:23:35 agent: a Nym exit did not work: no answer in time\n02:23:55 agent: a Nym exit did not work: no answer in time\n02:24:15 agent: a Nym exit did not work: no answer in time\n02:24:15 agent: eth_call to bsc-dataseed.bnbchain.org through a Nym exit: no working Nym exit found (109.7 s)\n02:25:10 agent: eth_call to bsc-rpc.publicnode.com through a Nym exit: timeout (55.6 s)\n02:25:10 agent: answered caller BVf4YrNrYsmCCELxSFDaRL in 165.3 s\n"
+  }
+ ]
+}

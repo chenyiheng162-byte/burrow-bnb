@@ -30,6 +30,18 @@ let callerAddress;
 let lastSent; // the message as this page sent it
 const seenByAgent = []; // filled only when the agent runs in this tab
 
+// When Nym is slow or the network blocks it, say so early and offer the recording, instead of a wait of minutes.
+const SLOW_MS = 25_000;
+function offerRecording(afterId, text) {
+  $('slow').firstElementChild.textContent = text;
+  $(afterId).after($('slow'));
+  $('slow').hidden = false;
+}
+function watchSlow(afterId, text) {
+  const timer = setTimeout(() => offerRecording(afterId, text), SLOW_MS);
+  return () => { clearTimeout(timer); $('slow').hidden = true; };
+}
+
 // An agent keeps its address when its tab is reloaded. A caller is somebody new every time.
 async function join(label, onMessage) {
   const kept = label === 'agent' && JSON.parse(sessionStorage.getItem('burrow-agent') ?? 'null');
@@ -42,7 +54,8 @@ async function join(label, onMessage) {
     } catch (e) {
       log(`${label}: could not join the mixnet (${short(e)}), try ${i} of 4`);
       if (i === 4 && kept) sessionStorage.removeItem('burrow-agent');
-      if (i === 4) throw new Error('The mixnet did not let us in after four tries. Nothing was sent in clear. Try again, or watch the recorded run.');
+      if (i === 4) throw new Error('The mixnet did not let us in after four tries. Nothing was sent in clear. Either this network blocks Nym, or Nym itself has trouble right now. Try a phone connection, or come back later.');
+      await new Promise((r) => setTimeout(r, 2000 * i)); // a busy Nym API needs a moment
     }
   }
 }
@@ -109,19 +122,18 @@ function showLearned({ kind, agent, call }) {
 
 $('start').onclick = async () => {
   $('start').disabled = true;
+  const settled = watchSlow('status', 'Still joining. Some networks block Nym. You can watch a recorded run while this goes on.');
   try {
     box('status', 'busy', 'Joining the Nym mixnet. This usually takes 5 to 60 seconds.');
     const started = Date.now();
     let answer;
-    let closeOld = () => {};
     const viaExit = createExit({
       limit: 1,
-      onReplace: () => { log('agent: that exit went silent, opening another; the address stays'); closeOld(); },
+      onReplace: () => { log('agent: that exit did not answer in time; opening another and asking it again meanwhile'); },
       open: async () => {
         const exit = await openWorkingExit(freshClient, { log: (s) => log(`agent: ${s}`) });
-        closeOld = () => { Promise.resolve(exit.close()).catch(() => {}); };
         log('agent: a working exit tunnel is open');
-        return exit.send;
+        return Object.assign((...a) => exit.send(...a), { close: () => exit.close() });
       },
     });
     const mcp = createBnbAgent({ fetch: viaExit, onAttempt: (a) => log(`agent: ${a.method} to ${new URL(a.url).host} through a Nym exit: ${a.ok ? 'ok' : a.error} (${secs(a.ms)})`) });
@@ -147,10 +159,13 @@ $('start').onclick = async () => {
     $('qr').replaceChildren(img);
     $('link').href = url;
     $('invite').hidden = false;
+    settled();
     $('ip').disabled = false;
     showCaller(node.address, 'You can also call it from this tab, as a second Nym client.');
   } catch (e) {
     box('status', 'fail', short(e));
+    settled();
+    offerRecording('status', 'Here is what a run looks like when Nym lets you in.');
     $('start').disabled = false;
   }
 };
@@ -170,12 +185,14 @@ $('ask').onsubmit = async (ev) => {
   ev.preventDefault();
   const t = TOOLS[$('tool').value];
   $('send').disabled = true;
+  const settled = watchSlow('call-status', 'This is taking long. You can watch a recorded run while it goes on.');
   try {
     box('call-status', 'busy', caller ? 'Sent. Waiting for the answer.' : 'Joining the mixnet as a caller, then sending.');
     const before = seenByAgent.length;
     const { text, ms } = await callTool(t.name, t.args($('arg').value.trim()));
     const next = t.name !== 'who_am_i' ? '' : /still opening/.test(text) ? ' Its way out to BNB Chain is still opening; ask for a wallet in a minute.' : ' Now ask it to read a BNB Chain wallet.';
     box('call-status', 'ok', `Answer after ${secs(ms)}: ${readable(t.name, text)}${next}`);
+    settled();
     const seen = seenByAgent[before];
     showLearned({
       kind: seen ? 'Live, from this tab. Both ends run here, so they share one device.' : 'Live. The agent runs somewhere else, so the left side shows the message this page sent it.',
@@ -183,23 +200,31 @@ $('ask').onsubmit = async (ev) => {
       call: [['Agent address', `nym:${target}`], ['The whole answer', text], ['Round trip', secs(ms)]],
     });
   } catch (e) {
-    box('call-status', 'fail', short(e));
+    settled();
+    const noExit = /mixnet attempts failed|no working Nym exit|no reply from the Nym exit|exit did not open/i.test(String(e?.message));
+    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. It keeps looking; ask again in a minute, or ask what it knows about you, which needs no exit. (${short(e)})` : short(e));
+    offerRecording('call-status', 'Here is the same question on a day when an exit worked.');
   } finally { $('send').disabled = false; }
 };
 
-$('replay').onclick = async () => {
+$('replay').onclick = () => replay($('status'));
+$('replay-slow').onclick = () => replay($('slow').previousElementSibling);
+async function replay(after) {
+  $('slow').hidden = true;
+  after.after($('replay-status'));
+  $('replay-status').hidden = false;
   const r = await fetch('recording.json').then((x) => x.json());
-  box('status', 'busy', `Recording of ${r.at}. The agent joined the mixnet in ${secs(r.agentJoinMs)}.`);
+  box('replay-status', 'busy', `Recording of ${r.at}. The agent joined the mixnet in ${secs(r.agentJoinMs)}.`);
   await new Promise((x) => setTimeout(x, 1200));
-  box('status', 'busy', 'Recording. A caller asked for the balances of a BSC wallet.');
+  box('replay-status', 'busy', 'Recording. A caller asked for the balances of a BSC wallet.');
   await new Promise((x) => setTimeout(x, 1500));
-  box('status', 'ok', `Recording. Answer after ${secs(r.roundTripMs)}: ${readable('wallet_status', r.answer)}`);
+  box('replay-status', 'ok', `Recording. Answer after ${secs(r.roundTripMs)}: ${readable('wallet_status', r.answer)}`);
   showLearned({
     kind: `Recorded ${r.at} on the live Nym mixnet with ${r.how}. Nothing is being sent now.`,
     agent: [['Who called', r.tag], ['The whole message', r.received]],
     call: [['Agent address', `nym:${r.agentAddress}`], ['The whole answer', r.answer], ['Round trip', secs(r.roundTripMs)]],
   });
-};
+}
 
 $('bypass').onclick = async () => {
   const url = 'https://bsc-dataseed.bnbchain.org';

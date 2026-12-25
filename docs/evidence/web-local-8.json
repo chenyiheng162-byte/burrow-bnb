@@ -1,0 +1,54 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false,
+  "blockedOffer": "Here is what a run looks like when Nym lets you in. Show the recorded run",
+  "blockedReplay": "ok"
+ },
+ "visits": [
+  {
+   "at": "2026-12-25T02:03:30.292Z",
+   "load": 59.8,
+   "agentUpMs": 1840,
+   "outcome": "agent did not start",
+   "text": "The mixnet did not let us in after four tries. Nothing was sent in clear. This network may block Nym; try another one, or a phone connection."
+  },
+  {
+   "at": "2026-12-25T02:03:32.533Z",
+   "load": 62.9,
+   "agentUpMs": 1830,
+   "outcome": "agent did not start",
+   "text": "The mixnet did not let us in after four tries. Nothing was sent in clear. This network may block Nym; try another one, or a phone connection."
+  },
+  {
+   "at": "2026-12-25T02:03:34.773Z",
+   "load": 62.9,
+   "agentUpMs": 1866,
+   "outcome": "agent did not start",
+   "text": "The mixnet did not let us in after four tries. Nothing was sent in clear. This network may block Nym; try another one, or a phone connection."
+  },
+  {
+   "at": "2026-12-25T02:03:37.047Z",
+   "load": 62,
+   "agentUpMs": 2127,
+   "outcome": "agent did not start",
+   "text": "The mixnet did not let us in after four tries. Nothing was sent in clear. This network may block Nym; try another one, or a phone connection."
+  },
+  {
+   "at": "2026-12-25T02:03:39.623Z",
+   "load": 62,
+   "agentUpMs": 2121,
+   "outcome": "agent did not start",
+   "text": "The mixnet did not let us in after four tries. Nothing was sent in clear. This network may block Nym; try another one, or a phone connection."
+  }
+ ]
+}

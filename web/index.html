@@ -15,6 +15,7 @@
 <header>
 <h1>An AI agent you can call but cannot locate</h1>
 <p class="lead">Agents normally publish a URL, so everyone can see where they run, and the agent sees where every caller is. A Burrow agent publishes a Nym address instead. Questions and answers stay inside the Nym mixnet, and neither side learns the other's IP.</p>
+<p class="links"><a href="burrow-demo.mp4">Watch the 90-second video</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb">Source code</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md">Routing report</a></p>
 </header>
 
 <section id="agent-side" aria-labelledby="live-title">
@@ -24,6 +25,8 @@
 <button id="replay">Show a recorded run (3 seconds)</button>
 </div>
 <p id="status" class="box" data-state="idle" role="status">Loading the Nym client.</p>
+<p id="slow" class="box" data-state="busy" role="status" hidden><span></span> <button id="replay-slow" class="small" type="button">Show the recorded run</button></p>
+<p id="replay-status" class="box" data-state="idle" role="status" hidden></p>
 <div id="invite" hidden>
 <p><strong>Call it from another device.</strong> Scan the code or open the link on a phone. No wallet, no install.</p>
 <div id="qr"></div>
@@ -78,6 +81,19 @@
 <li>When the agent needs BNB Chain data, that request leaves through a Nym exit. The RPC node sees the exit's IP.</li>
 </ol>
 <p>On your own machine, <code>burrow serve --mcp http://127.0.0.1:3000/mcp --tools quote,status</code> does this for an MCP server you already have. Callers can use only the tools you name.</p>
+<h3 id="flows">Where every request goes</h3>
+<table>
+<thead><tr><th scope="col">Request</th><th scope="col">Route</th><th scope="col">Who sees what</th></tr></thead>
+<tbody>
+<tr><td>Question to the agent, and its answer</td><td class="mix">Mixnet, end to end</td><td>The agent gets the question and a random tag. No exit is involved.</td></tr>
+<tr><td>The agent's calls to BNB Chain, with their DNS</td><td class="mix">Mixnet, through an exit</td><td>The BNB Chain node sees the exit's IP.</td></tr>
+<tr><td>List of gateways, from the Nym API</td><td class="clear">Direct</td><td>Nym's API sees your IP, and that you use Nym.</td></tr>
+<tr><td>First hop, to your entry gateway</td><td class="clear">Direct</td><td>The gateway sees your IP, not whom you talk to.</td></tr>
+<tr><td>Loading this page</td><td class="clear">Direct</td><td>The web host sees your IP.</td></tr>
+<tr><td><b>Compare IP addresses</b>, only when you press it</td><td class="clear">Direct, once</td><td>api.ipify.org sees your IP. That is the point of the comparison.</td></tr>
+</tbody>
+</table>
+<p class="note after">If the mixnet fails, the request fails. Nothing is sent directly instead.</p>
 <h3>What it does not hide</h3>
 <ul>
 <li>Within one page visit the agent can tell that calls come from the same caller.</li>

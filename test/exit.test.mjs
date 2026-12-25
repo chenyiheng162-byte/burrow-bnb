@@ -18,6 +18,36 @@ test('a silent exit is replaced after the allowed misses, and the next request u
   assert.deepEqual(opened, [0, 1]);
 });
 
+test('a slow exit is asked again while its replacement opens, and is closed only when that works', async () => {
+  let asked = 0;
+  let closed = 0;
+  let ready;
+  const slow = Object.assign(async () => { if (++asked === 1) await silent(); return new Response('old'); }, { close: () => { closed++; } });
+  const f = createExit({ timeoutMs: 10, limit: 1, open: (n) => (n ? new Promise((r) => { ready = r; }) : Promise.resolve(slow)) });
+  await assert.rejects(f('x'), /no reply/);
+  assert.equal(await (await f('x')).text(), 'old'); // before the change this waited for the new exit
+  assert.equal(closed, 0);
+  ready(works('new'));
+  await new Promise((r) => setTimeout(r, 1));
+  assert.equal(await (await f('x')).text(), 'new');
+  assert.equal(closed, 1);
+});
+
+test('a question that waits on a silent exit goes to the replacement as soon as that opens', async () => {
+  const f = createExit({ timeoutMs: 60, limit: 1, open: (n) => (n ? new Promise((r) => setTimeout(r, 20, works('new'))) : Promise.resolve(silent)) });
+  await assert.rejects(f('x'), /no reply/);
+  const at = Date.now();
+  assert.equal(await (await f('x')).text(), 'new');
+  assert.ok(Date.now() - at < 55, 'it did not wait for its own limit');
+});
+
+test('an exit that fails at once does not use up the attempts of a question while its replacement opens', async () => {
+  const broken = async () => { throw new Error('closed'); };
+  const f = createExit({ timeoutMs: 40, limit: 1, open: (n) => (n ? new Promise((r) => setTimeout(r, 60, works('{"jsonrpc":"2.0","id":1,"result":"0x38"}'))) : Promise.resolve(broken)) });
+  const rpc = createMixRpc({ endpoints: ['https://a.example'], fetch: f, attempts: 4, timeoutMs: 1000, totalMs: 1000 });
+  assert.equal(await rpc.request({ method: 'eth_chainId' }), '0x38');
+});
+
 test('one success clears the count, and requests side by side replace an exit once', async () => {
   let mode = silent;
   let opened = 0;
@@ -58,7 +88,7 @@ function copies(...kinds) {
       setup: async (o) => { seen.ids.push(o.clientId); if (kind === 'down') throw new Error('gateway down'); },
       send: async () => {
         if (kind === 'silent') return silent();
-        if (kind === 'slow') await new Promise((r) => setTimeout(r, 40));
+        if (kind === 'slow') await new Promise((r) => setTimeout(r, 200));
         return new Response(JSON.stringify({ result: kind === 'wrong' ? '0x1' : '0x38' }));
       },
       close: async () => { seen.closed.push(me); },
@@ -80,9 +110,9 @@ test('exits that fail are followed by others, each with its own identity, and th
 
 test('a slow exit is not cut off when more are opened, and a later winner is closed', async () => {
   const { load, seen } = copies('slow', 'silent', 'silent', 'slow', 'slow');
-  await openWorkingExit(load, { every: 15, ms: 1000 });
+  await openWorkingExit(load, { every: 75, ms: 1000 });
   assert.equal(seen.loaded, 4);
-  await new Promise((r) => setTimeout(r, 60));
+  await new Promise((r) => setTimeout(r, 300));
   assert.deepEqual(seen.closed, [3]);
   assert.equal(seen.loaded, 4);
 });

@@ -83,16 +83,14 @@ async function serve() {
   if (!opt.mcp) {
     const { createBnbAgent } = await import('../src/mcp.mjs');
     const { createExit } = await import('../src/exit.mjs');
-    let close = () => {};
     handle = createBnbAgent({ fetch: createExit({
       limit: 1,
-      onReplace: () => { say('that Nym exit went silent, looking for another'); close(); },
+      onReplace: () => { say('that Nym exit did not answer in time, looking for another'); },
       async open() {
         if (tunnelCopies() > 30) { say('many exits used, starting a fresh process'); process.exit(75); } // each copy keeps some memory
         const exit = await openExitTunnel({ log: say });
-        close = () => { Promise.resolve(exit.close()).catch(() => {}); };
         say('a working Nym exit is open');
-        return exit.send;
+        return Object.assign((...a) => exit.send(...a), { close: () => exit.close() });
       },
     }) });
   }

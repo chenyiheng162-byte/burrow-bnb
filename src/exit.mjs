@@ -1,28 +1,47 @@
+const MOVED = new Error('moved to another Nym exit');
+
 // The agent's way out to BNB Chain. A Nym exit can go silent while its tunnel still looks
 // open, and one copy of the client can open only one tunnel. So every request gets a time
-// limit, and after `limit` misses in a row the exit is replaced through open(n), which
-// loads a fresh copy of the client. The agent keeps its address and stays reachable meanwhile.
+// limit, and after `limit` misses in a row another exit is opened through open(n), which
+// loads a fresh copy of the client. The old one is asked again until the new one works: it may
+// only have been slow, and on a bad day a new one can take minutes. The agent keeps its address
+// and stays reachable meanwhile.
 // After `keepMs` without a request an open exit is tried out, so that one that died while nobody
 // asked is replaced before the next question.
+// open(n) gives send(url, init), which can carry a close().
 export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_000, tries = 2, keepMs = 90_000, probe = prove, onReplace = () => {} }) {
   let n = 0;
   let misses = 0;
-  let current;
+  let current; // the exit in use, or the promise of the first one
+  let coming; // the promise of its replacement
   let working = false;
-  // Opening can hang without failing, so it has a limit too. After `tries` failures in a row
-  // it stops until somebody asks for something.
-  const start = (left = tries) => {
+  // Opening can hang without failing, so it has a limit too.
+  const opened = () => {
     let timer;
-    const mine = Promise.race([open(n), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the Nym exit did not open')), openMs); })])
+    return Promise.race([open(n), new Promise((_, no) => { timer = setTimeout(() => no(new Error('the Nym exit did not open')), openMs); })])
       .finally(() => clearTimeout(timer));
+  };
+  // After `tries` failures in a row it stops until somebody asks for something.
+  const start = (left = tries) => {
+    const mine = opened();
     current = mine;
-    working = false;
-    mine.then(() => { if (current === mine) working = true; }, () => {
-      if (current !== mine) return;
+    mine.then(() => { working = true; }, () => {
       n++;
       current = undefined;
       if (left > 1) start(left - 1);
     });
+  };
+  const replace = (left = tries) => {
+    n++;
+    const mine = opened();
+    coming = mine;
+    mine.then(() => {
+      current.then((old) => old.close?.()).catch(() => {});
+      current = mine;
+      coming = undefined;
+      misses = 0;
+      working = true;
+    }, () => { if (left > 1) replace(left - 1); else coming = undefined; });
   };
   start();
   let last = Date.now();
@@ -33,17 +52,26 @@ export function createExit({ open, timeoutMs = 25_000, limit = 2, openMs = 180_0
     if (!current) start();
     const used = current;
     const send = await used;
+    const until = Date.now() + timeoutMs;
     let timer;
     try {
       const res = await Promise.race([
         // The body is read here so that the limit covers a reply that stops half way.
         (async () => { const r = await send(url, init); return new Response(await r.arrayBuffer(), { status: r.status }); })(),
         new Promise((_, no) => { timer = setTimeout(() => no(new Error('no reply from the Nym exit')), timeoutMs); }),
+        // While this waits, a replacement may open. Then the question goes there.
+        ...(coming ? [coming.then(() => { throw MOVED; }, () => new Promise(() => {}))] : []),
       ]);
-      if (used === current) misses = 0;
+      if (used === current) { misses = 0; working = true; }
       return res;
     } catch (e) {
-      if (used === current && ++misses >= limit) { misses = 0; n++; onReplace(n); start(); }
+      if (e === MOVED) return exitFetch(url, init);
+      if (used === current && ++misses >= limit) {
+        working = false;
+        if (!coming) { replace(); onReplace(n); }
+        // One that fails at once would otherwise use up all the attempts of a question before the replacement is there.
+        else await Promise.race([coming, new Promise((r) => { setTimeout(r, until - Date.now()); })]).catch(() => {});
+      }
       throw e;
     } finally { clearTimeout(timer); }
   };

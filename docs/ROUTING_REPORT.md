@@ -51,7 +51,7 @@ Runs: 4. Calls through Burrow: 57 answered of 60.
 | live-local-3.json | 6.0 s | 8.0 s | Nym API (4), Nym entry gateway (7) | 0 | 0 | Nym API (3), Nym entry gateway (3) |
 | live-local-4.json | 6.2 s | 5.3 s | Nym API (3), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
 
-Web page, two separate browser profiles, two questions each. "What do you know about me" stays inside the mixnet: 17 answered of 17 visits. A BSC wallet read through an exit: 15 of 17.
+Web page, two separate browser profiles, two questions each. "What do you know about me" stays inside the mixnet: 26 answered of 31 visits. A BSC wallet read through an exit: 15 of 31.
 
 | Raw file | Agent tab up after | First answer after, with joining the mixnet | Wallet answer after | Wallet read | Caller's Nym address found in what the agent received |
 |---|---|---|---|---|---|
@@ -72,6 +72,20 @@ Web page, two separate browser profiles, two questions each. "What do you know a
 | web-local-5.json | 9.6 s | 13.4 s | 10.6 s | answered | no |
 | web-local-5.json | 8.6 s | 13.3 s | 15.7 s | answered | no |
 | web-local-5.json | 8.5 s | 12.5 s | 14.5 s | answered | no |
+| web-local-6.json | 7.6 s | 11.8 s | 168.6 s | no answer | no |
+| web-local-6.json | 8.8 s | 12.4 s | 168.2 s | no answer | no |
+| web-local-7.json | 7.2 s | 13.4 s | 167.4 s | no answer | no |
+| web-local-7.json | 6.6 s | 9.4 s | 167.7 s | no answer | no |
+| web-local-7.json | 8.2 s | 11.2 s | 170.6 s | no answer | no |
+| web-local-8.json | 1.8 s | - | - | agent did not start | - |
+| web-local-8.json | 1.8 s | - | - | agent did not start | - |
+| web-local-8.json | 1.9 s | - | - | agent did not start | - |
+| web-local-8.json | 2.1 s | - | - | agent did not start | - |
+| web-local-8.json | 2.1 s | - | - | agent did not start | - |
+| web-local-9.json | 20.7 s | 16.4 s | 168.2 s | no answer | no |
+| web-local-9.json | 13.8 s | 20.3 s | 168.6 s | no answer | no |
+| web-local-9.json | 10.9 s | 19.3 s | 167.5 s | no answer | no |
+| web-local-9.json | 9.3 s | 12.7 s | 167.9 s | no answer | no |
 <!-- measured:end -->
 
 How to read it:
@@ -81,8 +95,10 @@ How to read it:
 - `live-local-3`, `web-local-3` and later are from after a second fix. Until then a question gave up after three tries of 45 s, and waiting for a new exit used up those tries. Now it goes on for up to 165 s in all. In `web-local-3` one wallet answer arrived after 152 s that would have been an error before. These runs also met better exits, so the numbers do not show how much the fix is worth.
 - That same visit needed 98 s for its first answer, which uses no exit. The caller had sent its question four times. We do not know which hop was slow.
 - One more run, started at 19:20 with the first version, was stopped after three questions because no exit worked for five minutes ([log](evidence/stopped-run-1920.txt)). Several shorter runs before the guard and exit handling took their present form were development runs and are not counted; they too had stretches with no working exit.
-- `live-local-4` and `web-local-5` ran on the code as published, which also tries out an idle exit every 90 s.
-- In all runs the question that stays inside the mixnet was answered, also while no exit worked.
+- `live-local-4` and `web-local-5` ran with the exit handling that also tries out an idle exit every 90 s.
+- **The evening when exits did not work.** `web-local-6` to `web-local-9` were made on 25 December between 01:41 and 02:25 UTC, with a load average of 35 to 63. The agent came up in 9 of 14 visits and answered the first question in all 9, but not one wallet was read. In the 5 visits of `web-local-8` the agent could not start; minutes later two endpoints of the Nym API answered 502. A test outside Burrow, with Nym's tunnel client alone, opened four exits; within the 170 s it was given, none reached any of the four hosts it was to ask (three BSC nodes and `api.ipify.org`). We do not know whether the exits, the way to them or this laptop was the cause.
+- Two of those visits showed a mistake of ours: an exit had just worked, one slow answer made Burrow drop it, and nothing better turned up. Burrow now goes on asking the old exit until a new one works. That change is tested offline (`test/exit.test.mjs`). `web-local-9` ran with it, but there no exit ever opened, so it has not been seen helping on the live network.
+- Whenever the agent was up, the question that stays inside the mixnet was answered, also while no exit worked.
 
 ### An agent tab in the background
 
@@ -115,6 +131,8 @@ Recompute the tables with `node scripts/report.mjs --write`. Measure again with 
 | 39 | agent killed (SIGKILL) | |
 | 43 | started again | same address |
 | 46 | whoami, same client | `callsInThisSession` 2 |
+
+The [video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) shows another run of the same check, made for it. There the agent was killed at 40 s and back at 45 s. The clock counts whole seconds, so "about five seconds" is as exact as these two runs allow.
 
 An earlier version of this check killed only an outer process on this machine, so the old agent lived on and the gateway refused the new one ("already an open connection"). Burrow's inner processes now end with the outer one, and a restarted agent waits for the gateway instead of advising a new address.
 

@@ -7,6 +7,7 @@ h2{font-size:1.3rem;margin:0 0 .7rem}
 h3{font-size:1rem;margin:.6rem 0 .3rem}
 section{margin-top:1.8rem}
 .lead{max-width:62ch;margin:0}
+.links{margin:.8rem 0 0}
 .buttons{display:flex;flex-wrap:wrap;gap:.6rem}
 button,input,select{font:inherit;color:inherit;min-height:2.8rem;padding:.45rem .9rem;border:1px solid var(--ink);border-radius:4px;background:#fff}
 button{cursor:pointer}
@@ -28,4 +29,11 @@ input,select{width:100%}
 dl{margin:0}dt{color:var(--dim);font-size:.9rem;margin-top:.5rem}dd{margin:0}
 pre{font-size:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto}
 li{margin:.3rem 0}
-@media(max-width:40rem){.cols{grid-template-columns:1fr;gap:.8rem}.buttons button{flex:1 1 100%}}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .8rem .45rem 0;border-top:1px solid var(--line)}
+th{color:var(--dim);font-weight:400;border:0}
+.mix{color:var(--go);font-weight:600}.clear{color:#8a4b00;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:40rem){.cols{grid-template-columns:1fr;gap:.8rem}.buttons button{flex:1 1 100%}
+ thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:.5rem 0}td{display:block;border:0;padding:0}
+}

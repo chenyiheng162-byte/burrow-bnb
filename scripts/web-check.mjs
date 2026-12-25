@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let server;
 let demo = process.env.DEMO;
 if (!demo) {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.txt': 'text/plain', '.mp4': 'video/mp4' };
   const files = new Set(readdirSync(new URL('../dist/', import.meta.url)));
   server = createServer((req, res) => {
     const name = new URL(req.url, 'http://x').pathname.slice(1) || 'index.html';
@@ -55,6 +55,7 @@ async function open(url, width = 1280, height = 800) {
   return {
     js,
     async until(expression, ms) { const end = Date.now() + ms; while (Date.now() < end) { const v = await js(expression); if (v) return v; await sleep(300); } return null; },
+    block: async (urls) => { await send('Network.enable', {}, sessionId); await send('Network.setBlockedURLs', { urls }, sessionId); },
     async shot(name) { if (!process.env.SHOTS) return; const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, sessionId); writeFileSync(join(process.env.SHOTS, `${name}.png`), Buffer.from(data, 'base64')); },
     close: () => send('Target.disposeBrowserContext', { browserContextId }),
   };
@@ -71,7 +72,7 @@ async function local() {
   await p.js(click('bypass'));
   r.bypass = await p.until(ended('check-status'), 20_000);
   await p.js(click('replay'));
-  r.replay = await p.until(ended('status'), 20_000);
+  r.replay = await p.until(ended('replay-status'), 20_000);
   r.overflow = await p.js('document.documentElement.scrollWidth > innerWidth');
   await sleep(700);
   await p.shot('phone-replay');
@@ -80,6 +81,16 @@ async function local() {
   await d.until(`document.getElementById('start').disabled === false`, 120_000);
   await d.shot('desktop-first');
   await d.close();
+  // On a network that blocks Nym the page has to say so soon and offer the recording, not leave the visitor waiting.
+  const b = await open(demo, 375, 812);
+  await b.block(['*nymtech.net*', 'wss://*']);
+  await b.until(`document.getElementById('start').disabled === false`, 120_000);
+  await b.js(click('start'));
+  r.blockedOffer = await b.until(`document.getElementById('slow').hidden ? null : document.getElementById('slow').textContent`, 60_000);
+  await b.shot('phone-blocked');
+  await b.js(click('replay-slow'));
+  r.blockedReplay = (await b.until(ended('replay-status'), 20_000))?.state;
+  await b.close();
   return r;
 }
 
@@ -134,4 +145,4 @@ await gone;
 server?.close();
 rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 const l = results.local;
-process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && !l.overflow ? 0 : 1);
+process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && l.blockedOffer && l.blockedReplay === 'ok' && !l.overflow ? 0 : 1);

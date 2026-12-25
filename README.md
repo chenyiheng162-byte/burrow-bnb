@@ -4,13 +4,13 @@ A BNB Chain agent you can call but cannot locate.
 
 Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publish a URL, so everybody can see where they run, and the agent's log fills with its callers' IP addresses. A Burrow agent publishes a [Nym](https://nym.com) address instead. It opens no port and has no domain. Callers reach it inside the Nym mixnet, and neither side learns the other's IP.
 
-[Web demo](https://chenyiheng162-byte.github.io/burrow-bnb/) (no wallet, no install) · [Routing report](docs/ROUTING_REPORT.md)
+[Web demo](https://chenyiheng162-byte.github.io/burrow-bnb/) (no wallet, no install) · [90-second video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) · [Routing report](docs/ROUTING_REPORT.md)
 
 ![The caller page: an answer read from BNB Chain, and below it the whole message each side received](docs/caller.png)
 
 ## Try it in a minute
 
-Open the web demo and press **Start an agent in this tab**. The tab gets a Nym address. Open the caller link on a phone, or in another tab, and ask what it knows about you. It answers with everything it received: a random tag and your message, word for word, with no IP in it. Then ask it to read a BNB Chain wallet. The page shows the whole message each side got. **Show a recorded run** replays a real recorded call if the mixnet is slow at that moment; it says it is a recording.
+Open the web demo and press **Start an agent in this tab**. The tab gets a Nym address. Open the caller link on a phone, or in another tab, and ask what it knows about you. It answers with everything it received: a random tag and your message, word for word, with no IP in it. Then ask it to read a BNB Chain wallet. The page shows the whole message each side got. **Show a recorded run** replays a real recorded call; it says it is a recording. If joining or an answer takes longer than 25 seconds, the page says so and offers it by itself.
 
 ## What it does
 
@@ -36,7 +36,7 @@ burrow serve --mcp http://127.0.0.1:3000/mcp --tools quote,status        # print
 - the server saw every call come from `127.0.0.1`;
 - a tool that was not named in `--tools` could be neither seen nor called;
 - 50 KB went in and 200 KB came back complete, in 16 s;
-- the agent was killed with SIGKILL and started again. Four seconds later it was back at the same address, and the client's MCP session, which the server counts calls in, went on.
+- the agent was killed with SIGKILL and started again. It was back at the same address in about five seconds (4 in this record, 5 in the run filmed for the video), and the client's MCP session, which the server counts calls in, went on.
 
 An address can be passed on, and a card is public, so think of every tool you open as open to everybody. That is why `serve --mcp` does not start without `--tools`. Some MCP clients give up after 60 s; raise that limit if yours lets you, because a slow mixnet can take longer.
 
@@ -69,18 +69,18 @@ The second command reads the nonce, gas price and balance, relays the signed tra
 
 ## What was measured
 
-On one busy laptop with a VPN, 2026-12-24 ([routing report](docs/ROUTING_REPORT.md), raw files included):
+On one busy laptop with a VPN, 24 and 25 December 2026 UTC ([routing report](docs/ROUTING_REPORT.md), raw files included):
 
 | | Answered | Time |
 |---|---|---|
-| Web page: "what do you know about me", stays inside the mixnet | 17 of 17 visits | median 13 s from the click, with joining the mixnet; slowest 98 s |
-| Web page: a BSC wallet, through a Nym exit | 15 of 17 visits | median 17 s, slowest 152 s |
+| Web page: "what do you know about me", stays inside the mixnet | 26 of 31 visits; in the other 5 Nym's API was failing and the agent could not start | median 13 s from the click, with joining the mixnet; slowest 98 s |
+| Web page: a BSC wallet, through a Nym exit | 24 December: 15 of 17 visits. 25 December, 01:41 to 02:25 UTC: **0 of 9**, and 5 visits where the agent could not start | median 17 s, slowest 152 s |
 | Command line: a question that stays inside the mixnet | 12 of 12 | median 2.4 s |
 | Command line: questions that need an exit | 45 of 48 | medians 4 to 9 s, slowest 82 s; 0.2 s without the mixnet |
 
-These are small numbers from one place, and they include the runs made before a fix to how long a question is kept alive. Since that fix every one was answered (32 of 32 through an exit on the command line, 11 of 11 wallets on the page), but the exits were also better at that hour. A separate test with the agent's tab left in the background had one failed wallet read. The `live` workflow repeats them on clean machines; it has not been run yet.
+These are small numbers from one place, and every run is in them, also the bad ones. On 25 December no wallet was read for three quarters of an hour. In that time four exits opened outside Burrow did not reach any of the hosts we tried either, and Nym's API answered some requests with 502, so we take it for trouble in the network or on the way to it. A separate test with the agent's tab left in the background had one failed wallet read. The `live` workflow repeats them on clean machines; it has not been run yet.
 
-Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and replaces it when it goes silent, also while nobody is asking. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
+Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and looks for another when it goes silent, also while nobody is asking. It keeps asking the old one until the new one works, because it may only have been slow. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
 
 ## How it stays off clearnet
 

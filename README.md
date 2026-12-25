@@ -15,7 +15,7 @@ npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz d
  23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
 ```
 
-The first run downloads about 80 MB of packages. If nothing comes back in three minutes, it says so and ends; start it again.
+The first run downloads about 80 MB of packages; with an empty npm cache, download and demo took 61 s together on our connection. If nothing comes back in three minutes, it says so and ends; start it again.
 
 Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publish a URL, so everybody can see where they run, and the agent's log fills with its callers' IP addresses. A Burrow agent publishes a [Nym](https://nym.com) address instead. It opens no port and has no domain. Callers reach it inside the Nym mixnet, and neither side learns the other's IP.
 
@@ -91,14 +91,14 @@ On one busy laptop with a VPN, 24 and 25 December 2026 UTC ([routing report](doc
 
 | | Answered | Time |
 |---|---|---|
-| Web page: a question that stays inside the mixnet | 50 of 56 visits; in 5 of the other 6 Nym's API was failing and the agent could not start. Since the fixes below: **12 of 12** | median 13 s from the click, with joining the mixnet. Since the fixes: slowest 17 s, before: 151 s |
-| Web page: the closed tool | refused by the agent in 20 of 21 visits; one visit got no answer at all. Since the fixes: 12 of 12 | median 2 s, slowest 18 s |
-| Web page: a BSC wallet, through a Nym exit | 30 of 56 visits. Since the fixes: **12 of 12** | since the fixes: median 22 s, slowest 58 s |
-| `burrow demo`: one answer and one refusal ([runs](docs/evidence/demo-runs.txt)) | 19 of 20. Since the fixes: 10 of 10 | done after 22 to 40 s since the fixes |
+| Web page: a question that stays inside the mixnet | 57 of 63 visits; in 5 of the other 6 Nym's API was failing and the agent could not start. Since the fixes below: **19 of 19** | median 13 s from the click, with joining the mixnet. Since the fixes: slowest 30 s, before: 151 s |
+| Web page: the closed tool | refused by the agent in 27 of 28 visits; one visit got no answer at all. Since the fixes: 19 of 19 | median 2 s, slowest 18 s |
+| Web page: a BSC wallet, through a Nym exit | 37 of 63 visits. Since the fixes: **19 of 19** | since the fixes: median 21 s, slowest 58 s; 94 s in the run filmed for the video, which is not counted here |
+| `burrow demo`: one answer and one refusal ([runs](docs/evidence/demo-runs.txt)) | 22 of 23. Since the fixes: 13 of 13 | done after 22 to 47 s since the fixes |
 | Command line: a question that stays inside the mixnet | 24 of 24 | median 2.3 s |
 | Command line: questions that need an exit | 87 of 96. The last run alone: 20 of 20 (made before the last change to how exits are opened) | medians 5 to 9 s, slowest 167 s; 0.2 s without the mixnet |
 
-These are small numbers from one place, and every run is in them, also the bad ones. On 25 December the page did badly for hours: in 22 visits it read a wallet three times. We then found three causes ([how](docs/evidence/web-page-diagnosis.txt)). Our test browser was downloading its own components, more than 40 MB in the visit we measured, and the mixnet's packets waited behind that. Some Nym entry gateways accept a connection and then hardly take any data; the page and the command line now notice this after three seconds and take another. And the page ran short of processor time, so it now opens the heavy part, the way out to BNB Chain, only when somebody asks for it. The 12 visits after that answered everything. All of this is one laptop: the `live` workflow repeats it on clean machines and has not been run yet.
+These are small numbers from one place, and every run is in them, also the bad ones. On 25 December the page did badly for hours: in 22 visits it read a wallet three times. We then found three causes ([how](docs/evidence/web-page-diagnosis.txt)). Our test browser was downloading its own components, more than 40 MB in the visit we measured, and the mixnet's packets waited behind that. Some Nym entry gateways accept a connection and then hardly take any data; the page and the command line now notice this after three seconds and take another. And the page ran short of processor time, so it now opens the heavy part, the way out to BNB Chain, only when somebody asks for it. The 19 visits after that answered everything. All of this is one laptop: the `live` workflow repeats it on clean machines and has not been run yet.
 
 Asking the agent itself is the dependable part. The slow and fragile part is the way out to BNB Chain: some Nym exits open and then never answer. Several misses came together, in stretches of minutes when no exit worked. Burrow opens two side by side and up to three more if those are slow, keeps the first that brings back an answer from BNB Chain, and looks for another when it goes silent, also while nobody is asking. It keeps asking the old one until the new one works, because it may only have been slow. On the command line, if five exits in a row fail while somebody is asking, the agent starts a fresh process with the same address: we saw one process fail for 16 minutes while new ones found exits at once. Meanwhile the agent stays reachable at the same address. This suits questions and errands, not trading.
 

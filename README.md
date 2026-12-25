@@ -2,7 +2,7 @@
 
 A BNB Chain agent you can call but cannot locate.
 
-**[Open the page](https://chenyiheng162-byte.github.io/burrow-bnb/)** and press two buttons: your agent answers one question and refuses another. Or run both sides on your own machine, over the live Nym mixnet, with one command (Node 22 or later; no key, no wallet):
+**[Open the page](https://chenyiheng162-byte.github.io/burrow-bnb/)** and press two buttons: your agent answers one question and refuses another. That first round is practice inside the page; the next button puts the same agent on the live Nym mixnet. Or run both sides on your own machine, over the mixnet, with one command (Node 22 or later; no key, no wallet):
 
 ```sh
 npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz demo

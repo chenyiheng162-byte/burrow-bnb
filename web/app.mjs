@@ -53,11 +53,18 @@ function watchSlow(afterId, text) {
 // The mixnet client needs a steady share of the processor. A tab that gets too little of it looks exactly
 // like a dead network, so say which one it is: here a timer that should tick every second came far too late.
 let starvedMs = 0;
+let lastLate = 0;
 let ticked = Date.now();
 setInterval(() => {
   const late = Date.now() - ticked - 1000;
   ticked = Date.now();
-  if (late < 5000) return;
+  if (late < 5000) {
+    if (starvedMs && ticked - lastLate > 30_000) { starvedMs = 0; $('starved').hidden = true; } // it has caught up
+    return;
+  }
+  // Longer than any stall we saw (43 s): the computer slept or the tab was frozen. That says nothing about the processor.
+  if (late > 90_000) { log(`this page was asleep for ${secs(late)}; the connection to Nym may be gone, reload if nothing answers`); return; }
+  lastLate = ticked;
   if (!starvedMs) box('starved', 'busy', 'This computer is giving the tab too little processor time, so answers come late or not at all. That is not the mixnet. Close heavy programs, plug in a laptop, or use the command line version.');
   $(target ? 'call-status' : 'status').after($('starved'));
   $('starved').hidden = false;

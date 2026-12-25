@@ -115,6 +115,8 @@
 </tbody>
 </table>
 <p class="note after">If the mixnet fails, the request fails. Nothing is sent directly instead.</p>
+<h3>What it costs in time</h3>
+<p id="measured">Command line, one laptop: a BSC wallet read took a median of 5.1 s through Burrow and 0.2 s without it, and 21 of 24 were answered. A question that never leaves the mixnet took 2.3 s, 24 of 24 answered. In these runs the agent connected only to Nym's API and entry gateways, and listened on none. <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md#measurements">Tables and raw files</a></p>
 <h3>What it does not hide</h3>
 <ul>
 <li>Within one page visit the agent can tell that calls come from the same caller.</li>

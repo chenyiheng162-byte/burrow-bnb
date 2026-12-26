@@ -165,6 +165,8 @@ async function call() {
   quietWasm();
   const [, name, ...pairs] = rest;
   if (!name) throw new Error('usage: burrow call <agent> <tool> [name=value ...]');
+  const stray = pairs.find((p) => !p.includes('=')); // said now, not after joining the mixnet
+  if (stray !== undefined) throw new Error(`"${stray}" is not name=value`);
   const args = Object.fromEntries(pairs.map((p) => p.split(/=(.*)/s).slice(0, 2)));
   const caller = await openCaller();
   const started = Date.now();

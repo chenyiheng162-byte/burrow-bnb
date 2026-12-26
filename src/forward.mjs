@@ -46,5 +46,11 @@ function pick(text, res, id) {
     }
     throw new Error('the local MCP server sent no answer');
   }
-  try { return JSON.parse(text); } catch { throw new Error(`the local MCP server answered HTTP ${res.status}`); }
+  let m;
+  try { m = JSON.parse(text); } catch { throw new Error(`the local MCP server answered HTTP ${res.status}`); }
+  // A server that refuses a request as a whole (a session it no longer knows, say) answers with id null.
+  // Passed on like that, the caller's MCP client would never match it and would wait for its own timeout.
+  if (m?.error && m.id === null) return { ...m, id };
+  if (m?.id === id && ('result' in m || 'error' in m)) return m;
+  throw new Error(`the local MCP server answered HTTP ${res.status} without an answer to this request`);
 }

@@ -152,3 +152,21 @@ test('an event stream may carry lines that are not JSON before the answer', asyn
   const h = createForwarder('http://127.0.0.1:3000/mcp', { tools: 'all', fetch });
   assert.deepEqual(await h({ jsonrpc: '2.0', id: 1, method: 'ping' }, {}), { jsonrpc: '2.0', id: 1, result: {} });
 });
+
+test('a refusal of the whole request still reaches the call that was made', async () => {
+  const answer = (body, status) => createForwarder('http://127.0.0.1:3000/mcp', { tools: 'all',
+    fetch: async () => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }) })({ jsonrpc: '2.0', id: 7, method: 'ping' }, {});
+  const lost = { jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Session not found' } };
+  assert.deepEqual(await answer(lost, 404), { ...lost, id: 7 });
+  for (const body of [null, { message: 'no such route' }, { jsonrpc: '2.0', id: 8, result: {} }]) {
+    await assert.rejects(answer(body, 404), { message: 'the local MCP server answered HTTP 404 without an answer to this request' });
+  }
+});
+
+test('an argument without "=" is refused before anything is joined', async () => {
+  const { execFile } = await import('node:child_process');
+  const bin = new URL('../bin/burrow.mjs', import.meta.url).pathname;
+  const { code, stderr } = await new Promise((r) => execFile(process.execPath, [bin, 'call', 'nym:x', 'wallet_status', 'bsc'], { timeout: 20_000 }, (e, _out, stderr) => r({ code: e?.code, stderr })));
+  assert.equal(code, 1);
+  assert.match(stderr, /"bsc" is not name=value/);
+});

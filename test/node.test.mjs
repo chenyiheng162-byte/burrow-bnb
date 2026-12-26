@@ -132,3 +132,18 @@ test('a damaged key file is named, with a way out', async () => {
     await assert.rejects(loadState(file, { log: () => {} }), (e) => e.message.includes(file) && /damaged/.test(e.message) && /move it away/.test(e.message));
   }
 });
+
+// `serve` restarts its agent process when it ends; a bad key file must end it for good, not start a loop.
+test('serve stops at once on a damaged key file, before it reaches the network', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-serve-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const file = join(dir, 'agent.state');
+  writeFileSync(file, 'not a key file');
+  const bin = new URL('../bin/burrow.mjs', import.meta.url).pathname;
+  const env = { ...process.env };
+  dropProxyVariables(env);
+  const e = await promisify(execFile)(process.execPath, [bin, 'serve', '--state', file], { env, timeout: 15_000 }).then(() => assert.fail('serve ran'), (x) => x);
+  assert.equal(e.code, 2, e.stderr);
+  assert.match(e.stderr, /damaged/);
+  assert.doesNotMatch(e.stderr, /starting again|gateway/);
+});

@@ -75,6 +75,8 @@ async function serve() {
   const { createAnswerer } = await import('../src/wire.mjs');
   const print = console.log.bind(console);
   quietWasm();
+  const { checkState } = await import('../src/state.mjs');
+  try { checkState(opt.state); } catch (e) { say(e.message); process.exit(2); } // 2: the supervisor stops instead of starting again
   let handle;
   if (opt.mcp) {
     const { createForwarder } = await import('../src/forward.mjs');

@@ -56,6 +56,11 @@ function readState(file) {
   throw new Error(`the key file ${file} is damaged or is not a Burrow key file. Restore it from a backup, or move it away to start with a new address, then publish the new card`);
 }
 
+// Read once before anything else starts: restarting cannot repair a bad key file.
+export function checkState(file) {
+  if (existsSync(file)) readState(file);
+}
+
 export async function loadState(file, { log = (s) => console.error(s) } = {}) {
   if (!existsSync(file)) return null;
   log(keyFileWarning(file, statSync(file).mode));

@@ -64,3 +64,8 @@ test('Compare IP and Send cannot use the caller at the same time, and a caller l
   assert.ok(app.includes("$('send').disabled = true;\n  try {\n    box('check-status'"));
   assert.ok(app.includes('this link is for calling an agent that runs elsewhere, so it stays off here'));
 });
+
+test('a recording that does not load leaves the replay button usable', () => {
+  const replay = read('web/app.mjs').split('async function replay(')[1].split("$('bypass')")[0];
+  assert.match(replay, /catch[\s\S]*did not load[\s\S]*replaying = false;\s*\$\('replay'\)\.disabled = false;/);
+});

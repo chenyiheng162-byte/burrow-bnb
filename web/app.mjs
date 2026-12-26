@@ -304,7 +304,17 @@ async function replay(after) {
   homeRecording();
   after.after($('replay-status'));
   $('replay-status').hidden = false;
-  const r = await fetch('recording.json').then((x) => x.json());
+  let r;
+  try {
+    const got = await fetch('recording.json');
+    if (!got.ok) throw new Error(`HTTP ${got.status}`);
+    r = await got.json();
+  } catch (e) {
+    box('replay-status', 'fail', `The recording did not load (${short(e)}). Press the button to try again.`);
+    replaying = false;
+    $('replay').disabled = false;
+    return;
+  }
   box('replay-status', 'busy', `Recording of ${r.at}. The agent joined the mixnet in ${secs(r.agentJoinMs)}.`);
   await new Promise((x) => setTimeout(x, 1200));
   box('replay-status', 'busy', 'Recording. A caller asked for the balances of a BSC wallet.');

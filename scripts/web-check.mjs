@@ -163,6 +163,8 @@ ws.close();
 chrome.kill();
 await gone;
 server?.close();
-rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+// Chrome's helper processes can still be writing to the profile after the browser has exited.
+// A temporary directory left behind is not a failed check.
+try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { console.error(`left ${tmp} behind: ${e.code}`); }
 const l = results.local;
 process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && l.blockedOffer && l.blockedReplay === 'ok' && !l.overflow && l.practiceQuote?.text.includes('My own words.') && l.practiceRefused?.state === 'refused' ? 0 : 1);

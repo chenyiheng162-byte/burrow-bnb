@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { encodeAbiParameters, encodeEventTopics, keccak256, parseTransaction } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
-import { publishCard } from '../src/publish.mjs';
+import { SPONSOR, publishCard } from '../src/publish.mjs';
 import { REGISTRY, registerCall, registryAbi } from '../src/registry.mjs';
+import { createMixRpc } from '../src/transport.mjs';
 
 const account = privateKeyToAccount(generatePrivateKey());
 const call = registerCall('bsc-testnet', 'data:x');
@@ -53,11 +54,14 @@ test('nothing is signed on the wrong chain, for a high fee, with too little bala
 test('with a sponsor the empty wallet signs at gas price 0 and the sponsor gets the transaction', async () => {
   const rpc = node({ balance: '0x0' });
   const sent = [];
-  const sponsor = (sponsorable) => ({ async request({ method, params }) {
-    if (method === 'pm_isSponsorable') return { sponsorable };
+  // The real client, so a method it does not let through fails here too.
+  const sponsor = (sponsorable) => createMixRpc({ endpoints: [SPONSOR], fetch: async (url, { body }) => {
+    const { method, params } = JSON.parse(body);
+    assert.equal(url, SPONSOR);
+    if (method === 'pm_isSponsorable') return Response.json({ result: { sponsorable } });
     assert.equal(method, 'eth_sendRawTransaction');
     sent.push(params[0]); rpc.sent.push(params[0]); // the chain sees what the sponsor accepted
-    return keccak256(params[0]);
+    return Response.json({ result: keccak256(params[0]) });
   } });
   await assert.rejects(publishCard({ rpc, sponsor: sponsor(false), account, call, wait }), /nothing was signed/);
   assert.equal(sent.length, 0);

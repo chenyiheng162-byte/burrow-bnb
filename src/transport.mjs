@@ -18,6 +18,7 @@ export const ALLOWED_METHODS = new Set([
   'eth_getBalance', 'eth_getTransactionCount', 'eth_call', 'eth_getCode', 'eth_getStorageAt',
   'eth_estimateGas', 'eth_getLogs', 'eth_getTransactionByHash', 'eth_getTransactionReceipt',
   'eth_getBlockByNumber', 'eth_getBlockByHash', 'eth_sendRawTransaction', 'net_version', 'web3_clientVersion',
+  'pm_isSponsorable', // a paymaster's read-only question: would you pay for this?
 ]);
 
 export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_000, totalMs = Infinity, onAttempt }) {

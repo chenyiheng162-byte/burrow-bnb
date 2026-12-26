@@ -76,7 +76,7 @@ export async function joinWith(open, { kept = false, attempts = 4, log = () => {
 
 export async function startNode({ stateFile, onMessage, log = () => {} }) {
   await loadWasm(readFileSync(createRequire(import.meta.url).resolve('@nymproject/nym-client-wasm/nym_client_wasm_bg.wasm')));
-  const kept = stateFile ? await loadState(stateFile) : null;
+  const kept = stateFile ? await loadState(stateFile, { log }) : null;
   let clientId = kept?.clientId;
   try {
     const node = await joinWith(async () => {

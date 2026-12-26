@@ -11,6 +11,9 @@ const log = (s) => { $('log').textContent += `${new Date().toISOString().slice(1
 const box = (id, state, text) => { $(id).dataset.state = state; $(id).textContent = text; log(text); };
 const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
 const short = (e) => String(e?.message ?? e).split('\n')[0].slice(0, 200);
+// What to do when joining fails: the usual cause is a network that will not let this tab
+// connect directly to a Nym entry gateway (a proxy or firewall in the way).
+const NEXT_STEP = 'Next steps: try again, or try a network that allows a direct connection to a Nym entry gateway (a proxy or firewall that blocks it will make joining fail), such as a phone connection. Or watch the recorded run below.';
 const rows = (id, list) => $(id).replaceChildren(...list.flatMap(([k, v]) => {
   const dt = document.createElement('dt'); const dd = document.createElement('dd');
   dt.textContent = k; dd.textContent = v;
@@ -40,14 +43,25 @@ const seenByAgent = []; // filled only when the agent runs in this tab
 
 // When Nym is slow or the network blocks it, say so early and offer the recording, instead of a wait of minutes.
 const SLOW_MS = 25_000;
+// There is one recorded-run button. It lives next to Start, and moves into the slow/failure
+// box, made prominent, when a live run is slow or has failed, so the fallback is where the
+// visitor is already looking instead of a second, easily confused button.
+const replayHome = () => $('start').parentElement;
+function homeRecording() {
+  $('slow').hidden = true;
+  $('replay').classList.remove('primary');
+  replayHome().append($('replay'));
+}
 function offerRecording(afterId, text) {
   $('slow').firstElementChild.textContent = text;
+  $('replay').classList.add('primary');
+  $('slow').append($('replay'));
   $(afterId).after($('slow'));
   $('slow').hidden = false;
 }
 function watchSlow(afterId, text) {
   const timer = setTimeout(() => offerRecording(afterId, text), SLOW_MS);
-  return () => { clearTimeout(timer); $('slow').hidden = true; };
+  return () => { clearTimeout(timer); homeRecording(); };
 }
 
 // The mixnet client needs a steady share of the processor. A tab that gets too little of it looks exactly
@@ -88,7 +102,7 @@ async function join(label, onMessage) {
     } catch (e) {
       log(`${label}: could not join the mixnet (${short(e)}), try ${i} of 4`);
       if (i === 4 && kept) sessionStorage.removeItem('burrow-agent');
-      if (i === 4) throw new Error('The mixnet did not let us in after four tries. Nothing was sent in clear. Either this network blocks Nym, or Nym itself has trouble right now. Try a phone connection, or come back later.');
+      if (i === 4) throw new Error(`The mixnet did not let us in after four tries. Nothing was sent in clear. Either this network blocks Nym, or Nym itself has trouble right now. ${NEXT_STEP}`);
       await new Promise((r) => setTimeout(r, 2000 * i)); // a busy Nym API needs a moment
     }
   }
@@ -171,11 +185,19 @@ const practice = (() => {
   };
 })();
 $('desk').onsubmit = (ev) => { ev.preventDefault(); practice('quote'); };
+// The practice answer on screen belongs to the words that were in the boxes when it was
+// asked. Editing them must not leave that answer standing as if it were current.
+for (const id of Object.values(FIELDS)) $(id).addEventListener('input', () => {
+  box('practice-status', 'idle', 'You changed what your agent says. Ask again to see the new answer.');
+  $('practice-raw').hidden = true;
+});
 $('ask-quote').onclick = () => practice('quote');
 $('ask-lowest').onclick = () => practice('lowest_price');
 
 $('start').onclick = async () => {
   $('start').disabled = true;
+  $('result').hidden = true;
+  $('replay-status').hidden = true;
   const settled = watchSlow('status', 'Still joining. Some networks block Nym. You can watch a recorded run while this goes on.');
   try {
     box('status', 'busy', 'Joining the Nym mixnet. This usually takes 5 to 60 seconds.');
@@ -218,12 +240,14 @@ $('start').onclick = async () => {
     $('invite').hidden = false;
     settled();
     $('ip').disabled = false;
+    $('ip-hint').textContent = 'The agent is running, so the comparison is available now.';
     showCaller(node.address, 'Now be the caller. This tab joins again as a second Nym client, so the first answer takes longer.');
     $('caller-side').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
-    box('status', 'fail', short(e));
+    const why = String(e?.message ?? e);
+    box('status', 'fail', why.includes('Next steps') ? why : `${short(e)} ${NEXT_STEP}`);
     settled();
-    offerRecording('status', 'Here is what a run looks like when Nym lets you in.');
+    offerRecording('status', 'No live agent this time. Here is what a run looks like when Nym lets you in:');
     $('start').disabled = false;
   }
 };
@@ -243,6 +267,8 @@ $('ask').onsubmit = async (ev) => {
   ev.preventDefault();
   const t = TOOLS[$('tool').value];
   $('send').disabled = true;
+  $('ip').disabled = true;
+  $('result').hidden = true;
   const settled = watchSlow('call-status', 'This is taking long. You can watch a recorded run while it goes on.');
   try {
     box('call-status', 'busy', caller ? 'Sent. Waiting for the answer.' : 'Joining the mixnet as a caller, then sending.');
@@ -264,18 +290,31 @@ $('ask').onsubmit = async (ev) => {
   } catch (e) {
     settled();
     const noExit = /mixnet attempts failed|no working Nym exit|no reply from the Nym exit|exit did not open/i.test(String(e?.message));
-    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. Ask again and it tries other exits, or ask what it knows about you, which needs no exit. (${short(e)})` : /no answer through the mixnet/.test(String(e?.message)) ? `No answer in three minutes. Nothing was sent directly instead. Press again to try once more; the agent's tab has to stay open. (${short(e)})` : short(e));
+    box('call-status', 'fail', noExit ? `The agent answered, but found no working Nym exit to BNB Chain within three minutes. It sent nothing directly instead. Ask again and it tries other exits, or ask what it knows about you, which needs no exit. (${short(e)})` : /no answer through the mixnet/.test(String(e?.message)) ? `No answer in three minutes. Nothing was sent directly instead. Press again to try once more; the agent's tab has to stay open. (${short(e)})` : /mixnet|gateway/i.test(String(e?.message)) ? `${String(e.message)} ${String(e.message).includes('Next steps') ? '' : NEXT_STEP}` : short(e));
     offerRecording('call-status', 'Here is a recorded wallet question from a day when it worked.');
-  } finally { $('send').disabled = false; }
+  } finally { $('send').disabled = false; if (target && !$('invite').hidden) $('ip').disabled = false; }
 };
 
-$('replay').onclick = () => replay($('status'));
-$('replay-slow').onclick = () => replay($('slow').previousElementSibling);
+let replaying = false;
+$('replay').onclick = () => { if (!replaying) replay($('slow').hidden ? $('status') : $('slow').previousElementSibling); };
 async function replay(after) {
-  $('slow').hidden = true;
+  replaying = true;
+  $('replay').disabled = true;
+  $('result').hidden = true;
+  homeRecording();
   after.after($('replay-status'));
   $('replay-status').hidden = false;
-  const r = await fetch('recording.json').then((x) => x.json());
+  let r;
+  try {
+    const got = await fetch('recording.json');
+    if (!got.ok) throw new Error(`HTTP ${got.status}`);
+    r = await got.json();
+  } catch (e) {
+    box('replay-status', 'fail', `The recording did not load (${short(e)}). Press the button to try again.`);
+    replaying = false;
+    $('replay').disabled = false;
+    return;
+  }
   box('replay-status', 'busy', `Recording of ${r.at}. The agent joined the mixnet in ${secs(r.agentJoinMs)}.`);
   await new Promise((x) => setTimeout(x, 1200));
   box('replay-status', 'busy', 'Recording. A caller asked for the balances of a BSC wallet.');
@@ -287,6 +326,8 @@ async function replay(after) {
     call: [['Agent address', `nym:${r.agentAddress}`], ['The whole answer', r.answer], ['Round trip', secs(r.roundTripMs)]],
   });
   $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); // it can be far below this button
+  replaying = false;
+  $('replay').disabled = false;
 }
 
 $('bypass').onclick = async () => {
@@ -305,6 +346,7 @@ $('bypass').onclick = async () => {
 
 $('ip').onclick = async () => {
   $('ip').disabled = true;
+  $('send').disabled = true;
   try {
     box('check-status', 'busy', 'Asking api.ipify.org twice: directly from this browser, and by way of the agent.');
     const [direct, agent] = await Promise.all([fetch('https://api.ipify.org?format=json').then((r) => r.json()), callTool('exit_ip', {})]);
@@ -312,7 +354,7 @@ $('ip').onclick = async () => {
     box('check-status', direct.ip === via ? 'fail' : 'ok', `api.ipify.org sees ${direct.ip} when this browser asks, and ${via} when the agent asks. ${direct.ip === via ? 'They are the same: the mixnet is not in use.' : 'The second is a Nym exit.'}`);
   } catch (e) {
     box('check-status', 'fail', `${short(e)} No comparison was made.`);
-  } finally { $('ip').disabled = false; }
+  } finally { $('ip').disabled = false; $('send').disabled = false; }
 };
 
 $('tool').onchange();
@@ -324,6 +366,8 @@ try {
 } catch (e) { box('status', 'fail', `The Nym client did not load: ${short(e)}`); }
 if (wanted && ADDRESS.test(wanted)) {
   $('agent-side').hidden = $('practice-side').hidden = true;
+  $('ip-hint').textContent = 'Compare IP addresses needs an agent running in this tab; this link is for calling an agent that runs elsewhere, so it stays off here.';
+  $('ip').title = 'Needs an agent running in this tab';
   showCaller(wanted, 'You opened a link to a live agent. Send it a question; the first one takes longer because this browser has to join the mixnet.');
 } else if (wanted) box('status', 'fail', 'The agent address in this link is not valid.');
 addEventListener('hashchange', () => location.reload());

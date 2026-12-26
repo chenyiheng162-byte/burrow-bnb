@@ -12,3 +12,60 @@ test('the numbers on the page are the ones in the routing report', () => {
   assert.ok(page.includes(`a median of ${burrow} through Burrow and ${direct} without it, and ${wallet} were answered`));
   assert.ok(page.includes(`took ${ping}, ${inside} answered`));
 });
+
+test('the build output is publishable as-is', () => {
+  assert.ok(read('scripts/build.mjs').includes("writeFileSync('dist/.nojekyll'"));
+});
+
+test('there is one recorded-run entry, and it moves to the slow or failure box', () => {
+  const page = read('web/index.html');
+  assert.equal(page.match(/recorded run/g).length, 1);
+  assert.ok(!page.includes('replay-slow'));
+  const app = read('web/app.mjs');
+  assert.ok(app.includes("$('slow').append($('replay'))"));
+  assert.ok(app.includes('homeRecording'));
+});
+
+test('the Compare IP button says what unlocks it', () => {
+  const page = read('web/index.html');
+  assert.ok(page.includes('aria-describedby="ip-hint"'));
+  assert.ok(page.includes('Unlocks after you start an agent in this tab'));
+  assert.ok(read('web/app.mjs').includes("$('ip-hint').textContent"));
+});
+
+test('the first screen states the gateway boundary', () => {
+  const page = read('web/index.html');
+  const firstScreen = page.slice(0, page.indexOf('id="practice-side"'));
+  assert.ok(firstScreen.includes("the agent's entry gateway sees the agent's IP"));
+  assert.ok(firstScreen.includes("each caller's entry gateway sees that caller's IP"));
+  assert.ok(firstScreen.includes('is not complete anonymity'));
+});
+
+test('the page links the demonstration card and its registry, and the video length is right', () => {
+  const page = read('web/index.html');
+  assert.ok(page.includes('agent 3451'));
+  assert.ok(page.includes('https://testnet.bscscan.com/tx/0x677575e6def3890257b74a4542fc4d4edeafa4e3bf48e342ad7bdd42e1cdaec1'));
+  assert.ok(page.includes('https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e'));
+  assert.ok(page.includes('87-second video'));
+  assert.ok(read('README.md').includes('[87-second video]'));
+  assert.ok(!page.includes('90-second') && !read('README.md').includes('90-second'));
+});
+
+test('stale results do not survive a new question, a replay, or edited practice answers', () => {
+  const app = read('web/app.mjs');
+  assert.ok(app.includes("box('practice-status', 'idle', 'You changed what your agent says."));
+  assert.ok(app.match(/\$\('result'\)\.hidden = true;/g).length >= 3);
+  assert.ok(app.includes('let replaying = false;'));
+  assert.ok(app.includes("if (!replaying) replay("));
+});
+
+test('Compare IP and Send cannot use the caller at the same time, and a caller link says why IP stays off', () => {
+  const app = read('web/app.mjs');
+  assert.ok(app.includes("$('send').disabled = true;\n  try {\n    box('check-status'"));
+  assert.ok(app.includes('this link is for calling an agent that runs elsewhere, so it stays off here'));
+});
+
+test('a recording that does not load leaves the replay button usable', () => {
+  const replay = read('web/app.mjs').split('async function replay(')[1].split("$('bypass')")[0];
+  assert.match(replay, /catch[\s\S]*did not load[\s\S]*replaying = false;\s*\$\('replay'\)\.disabled = false;/);
+});

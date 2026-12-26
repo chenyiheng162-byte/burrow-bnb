@@ -15,7 +15,8 @@
 <header>
 <h1>An AI agent you can call but cannot locate</h1>
 <p class="lead">Agents on BNB Chain publish a URL: everyone sees where they run, and they see every caller's IP. A Burrow agent publishes a Nym address instead. Neither side learns the other's IP, and callers get only the tools the owner opens.</p>
-<p class="links"><a href="burrow-demo.mp4">Watch the 90-second video</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb">Source code</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md">Routing report</a></p>
+<p class="note"><strong>Boundary:</strong> the agent's entry gateway sees the agent's IP, and each caller's entry gateway sees that caller's IP. "Cannot locate" is not complete anonymity; see <a href="#does-not-hide">what it does not hide</a>.</p>
+<p class="links"><a href="burrow-demo.mp4">Watch the 87-second video</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb">Source code</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md">Routing report</a></p>
 </header>
 
 <section id="practice-side" aria-labelledby="practice-title">
@@ -41,7 +42,7 @@
 </div>
 <p id="status" class="box" data-state="idle" role="status">Loading the Nym client.</p>
 <p id="starved" class="box" role="status" hidden></p>
-<p id="slow" class="box" data-state="busy" role="status" hidden><span></span> <button id="replay-slow" class="small" type="button">Show the recorded run</button></p>
+<p id="slow" class="box" data-state="busy" role="status" hidden><span></span></p>
 <p id="replay-status" class="box" data-state="idle" role="status" hidden></p>
 </section>
 
@@ -86,16 +87,17 @@
 <h2 id="checks-title">Check it yourself</h2>
 <div class="buttons">
 <button id="bypass">Try to reach a BNB node directly</button>
-<button id="ip" disabled>Compare IP addresses</button>
+<button id="ip" disabled title="Available after you start an agent in this tab (step 2)" aria-describedby="ip-hint">Compare IP addresses</button>
+<span id="ip-hint" class="note">Unlocks after you start an agent in this tab (step 2): the comparison asks that agent which IP the outside world sees for it.</span>
 </div>
-<p id="check-status" class="box" data-state="idle" role="status">The first button should be refused by this page. The second needs a running agent.</p>
+<p id="check-status" class="box" data-state="idle" role="status">The first button should be refused by this page. The second unlocks once an agent is running in this tab.</p>
 </section>
 
 <section aria-labelledby="how-title">
 <h2 id="how-title">How it works</h2>
 <ol>
 <li>The agent joins the Nym mixnet and gets an address made of its public keys. It opens no port and needs no domain.</li>
-<li>That address goes into its ERC-8004 card on BNB Chain. The card is stored on chain, so there is no web host to visit.</li>
+<li>That address goes into its ERC-8004 card on BNB Chain. The card is stored on chain, so there is no web host to visit. A demonstration card of ours is on BSC testnet as <a href="https://testnet.bscscan.com/tx/0x677575e6def3890257b74a4542fc4d4edeafa4e3bf48e342ad7bdd42e1cdaec1">agent 3451</a> in the ERC-8004 registry <a href="https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e"><code>0x8004A818…BD9e</code></a>; its key was thrown away and its agent is not kept running.</li>
 <li>A caller sends a question with single use reply blocks. The agent can answer with them, but cannot read where they lead.</li>
 <li>When the agent needs BNB Chain data, that request leaves through a Nym exit. The RPC node sees the exit's IP.</li>
 </ol>
@@ -117,7 +119,7 @@
 <p class="note after">If the mixnet fails, the request fails. Nothing is sent directly instead.</p>
 <h3>What it costs in time</h3>
 <p id="measured">Command line, one laptop: a BSC wallet read took a median of 5.1 s through Burrow and 0.2 s without it, and 21 of 24 were answered. A question that never leaves the mixnet took 2.3 s, 24 of 24 answered. In these runs the agent connected only to Nym's API and entry gateways and had no listening port. <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md#measurements">Tables and raw files</a></p>
-<h3>What it does not hide</h3>
+<h3 id="does-not-hide">What it does not hide</h3>
 <ul>
 <li>Within one page visit the agent can tell that calls come from the same caller.</li>
 <li>Each side's own Nym entry gateway sees that side's IP, but not whom it talks to. The agent's address names its gateway.</li>

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
+import { serialize } from 'node:v8';
 import { loadState, saveState } from '../src/state.mjs';
 import { armGuard } from '../src/guard.mjs';
 import { gatewayList, joinWith } from '../src/node.mjs';
@@ -121,4 +122,13 @@ test('a gateway that lets the queue grow is dropped, one that takes the data is 
   assert.equal(await takesTraffic(bad, { ms: 1 }), false);
   assert.deepEqual([good.closed, bad.closed], [false, true]);
   assert.equal(await takesTraffic(undefined, { ms: 1 }), true);
+});
+
+test('a damaged key file is named, with a way out', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'burrow-damaged-'));
+  for (const [i, content] of ['not a key file', '', serialize({ some: 'thing' })].entries()) {
+    const file = join(dir, `agent-${i}.state`);
+    writeFileSync(file, content);
+    await assert.rejects(loadState(file, { log: () => {} }), (e) => e.message.includes(file) && /damaged/.test(e.message) && /move it away/.test(e.message));
+  }
 });

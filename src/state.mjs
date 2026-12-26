@@ -45,10 +45,21 @@ export function keyFileWarning(file, mode) {
       : 'It is readable only by you; keep it that way and back it up like a key.');
 }
 
+// A damaged file otherwise fails with "Unable to deserialize cloned data", which names neither
+// the file nor a way out.
+function readState(file) {
+  const bytes = readFileSync(file);
+  try {
+    const state = deserialize(bytes);
+    if (typeof state?.clientId === 'string' && typeof state.address === 'string' && Array.isArray(state.dbs)) return state;
+  } catch { /* reported below */ }
+  throw new Error(`the key file ${file} is damaged or is not a Burrow key file. Restore it from a backup, or move it away to start with a new address, then publish the new card`);
+}
+
 export async function loadState(file, { log = (s) => console.error(s) } = {}) {
   if (!existsSync(file)) return null;
   log(keyFileWarning(file, statSync(file).mode));
-  const { clientId, address, dbs } = deserialize(readFileSync(file));
+  const { clientId, address, dbs } = readState(file);
   for (const { name, version, stores } of dbs) {
     const open = indexedDB.open(name, version);
     open.onupgradeneeded = () => {

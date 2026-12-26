@@ -12,3 +12,11 @@ test('the numbers on the page are the ones in the routing report', () => {
   assert.ok(page.includes(`a median of ${burrow} through Burrow and ${direct} without it, and ${wallet} were answered`));
   assert.ok(page.includes(`took ${ping}, ${inside} answered`));
 });
+
+test('the build output is publishable as-is and CI publishes it', () => {
+  assert.ok(read('scripts/build.mjs').includes("writeFileSync('dist/.nojekyll'"));
+  const workflow = read('.github/workflows/pages.yml');
+  assert.ok(workflow.includes('branches: [main]'));
+  assert.ok(workflow.includes('npm run build'));
+  assert.ok(workflow.includes('gh-pages'));
+});

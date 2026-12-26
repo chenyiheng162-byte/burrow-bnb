@@ -1,0 +1,38 @@
+# Publishes the web demo to the gh-pages branch, which GitHub Pages serves. This used to be
+# done by hand, so the published page fell behind main and linked to renamed files. The branch
+# holds exactly the build output (dist/) plus .nojekyll; web/ alone is not publishable, because
+# index.html loads the bundled app.js that only the build produces.
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write # push the built page to gh-pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node --test test/links.test.mjs # never publish a page that links to a missing path
+      - run: npm run build
+      - name: Publish dist/ to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f dist/index.html && test -f dist/app.js && test -f dist/.nojekyll
+          cd dist
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publish the web demo from ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

@@ -1,0 +1,11 @@
+{
+  "at": "26 December 2026 UTC",
+  "sponsored": true,
+  "hash": "0x677575e6def3890257b74a4542fc4d4edeafa4e3bf48e342ad7bdd42e1cdaec1",
+  "block": 150643880,
+  "success": true,
+  "gasUsed": 569239,
+  "agentId": "3451",
+  "from": "0xe975256A8A7Fc2e6697bC46a03072d92C53A0287",
+  "calledByIdAfterwards": true
+}

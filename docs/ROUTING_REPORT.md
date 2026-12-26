@@ -227,4 +227,6 @@ An earlier version of this check killed only an outer process on this machine, s
 
 ## ERC-8004
 
-`node scripts/simulate-register.mjs` asked a public BSC testnet node to simulate `register` on the real registry and to read the card back in the same block. It would succeed with 569,239 gas, and the address read back was the one put in ([raw](evidence/register-simulation.json)). Nothing was signed or sent.
+`node scripts/simulate-register.mjs` asked a public BSC testnet node to simulate `register` on the real registry and to read the card back in the same block. It would succeed with 569,239 gas, and the address read back was the one put in ([raw](evidence/register-simulation.json)). Nothing was signed or sent by the simulation.
+
+On 26 December 2026 UTC we then published a card for real: `publish-testnet.mjs --sponsored` signed at gas price 0, MegaFuel paid, and everything went through the mixnet. It is agent 3451, [block 150643880](https://testnet.bscscan.com/tx/0x677575e6def3890257b74a4542fc4d4edeafa4e3bf48e342ad7bdd42e1cdaec1) ([record](evidence/register-testnet.json)). A second process that was given only `bsc-testnet:3451` then looked the card up and got a BSC wallet read from the agent, through the mixnet.

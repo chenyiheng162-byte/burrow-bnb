@@ -37,7 +37,7 @@ Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publi
 | Source IP with and without the mixnet | **Compare IP addresses** on the page; [recorded on four machines](docs/ROUTING_REPORT.md#source-ip) |
 | Detection or prevention of an accidental bypass | `npm test` (offline); [report](docs/ROUTING_REPORT.md#preventing-an-accidental-bypass); `strace` check in the [`live` workflow](.github/workflows/live.yml) |
 | Latency of at least three flows with and without the mixnet | [Measurements](docs/ROUTING_REPORT.md#measurements): five flows, four of them with a direct baseline |
-| Working end to end on BNB Chain | Wallet and transaction lookups on BSC and BSC testnet and ERC-8004 lookups on BSC, in the same measurements. No card of ours is on chain yet ([limits](#limits)) |
+| Working end to end on BNB Chain | Wallet and transaction lookups on BSC and BSC testnet and ERC-8004 lookups on BSC, in the same measurements. A card of ours is on BSC testnet as [agent 3451](https://testnet.bscscan.com/tx/0x677575e6def3890257b74a4542fc4d4edeafa4e3bf48e342ad7bdd42e1cdaec1) |
 
 ## What it does
 
@@ -132,7 +132,7 @@ Asking the agent itself is the dependable part. The slow and fragile part is the
 
 ## Limits
 
-- No card has been published yet: `register` and reading the card back were simulated against the real BSC testnet registry ([record](docs/evidence/register-simulation.json)), and `publish-testnet.mjs` has been run only against a scripted node. `relay_testnet_tx` has unit tests only.
+- The card on chain ([agent 3451](https://testnet.bscscan.com/tx/0x677575e6def3890257b74a4542fc4d4edeafa4e3bf48e342ad7bdd42e1cdaec1), BSC testnet, 26 December 2026, [record](docs/evidence/register-testnet.json)) is a demonstration: its key was thrown away and its agent is not kept running. `relay_testnet_tx` has unit tests only.
 - An address contains the agent's entry gateway. That gateway's operator sees the agent's IP, though not who calls it or what they ask. If the gateway shuts down, the agent needs a new address and a new card.
 - Each caller's own entry gateway sees the caller's IP, but not whom it calls.
 - What you ask is visible to the agent, and what the agent asks is visible to the RPC node. Within one connection the agent can tell that calls come from the same caller; `burrow call` uses a new identity every time.

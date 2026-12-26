@@ -26,7 +26,9 @@ test('the identity file restores keys and is private', async (t) => {
   await saveState(file, 'burrow-x', 'a.b@gw');
   assert.equal(statSync(file).mode & 0o777, 0o600);
   await done(indexedDB.deleteDatabase('wasm-client-storage-burrow-x'));
-  assert.deepEqual(await loadState(file), { clientId: 'burrow-x', address: 'a.b@gw' });
+  const warnings = [];
+  assert.deepEqual(await loadState(file, { log: (s) => warnings.push(s) }), { clientId: 'burrow-x', address: 'a.b@gw' });
+  assert.match(warnings[0], /not encrypted.*readable only by you/s);
   const again = await done(indexedDB.open('wasm-client-storage-burrow-x'));
   assert.equal(again.version, 3);
   assert.deepEqual(await done(again.transaction('keys').objectStore('keys').get('identity')), new Uint8Array([1, 2, 3]));

@@ -2,14 +2,18 @@
 // other opens its caller link and asks for its quote, its lowest price (which has to be refused), what it knows about the caller, then a BSC wallet. Records times and what each side saw.
 //   node scripts/web-check.mjs [visits] [out.json]      DEMO=<url> tests a published copy
 // SHOTS=<dir> also saves screenshots; LOCAL_ONLY=1 checks only what needs no mixnet.
+// CHROME=/path/to/chrome chooses the browser; without it, common Chrome/Chromium locations
+// (including a Playwright Chromium) are tried, and root gets --no-sandbox automatically.
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { loadavg, tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { chromeArgs, chromeStartError, findChrome } from './chrome.mjs';
 
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = findChrome();
+if (!CHROME) throw chromeStartError(null);
 const visits = Number(process.argv[2] ?? 1);
 const out = process.argv[3];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,14 +33,17 @@ if (!demo) {
 }
 
 const tmp = mkdtempSync(join(tmpdir(), 'burrow-web-'));
-const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--mute-audio', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-default-browser-check', '--disable-features=OptimizationGuideModelDownloading,OptimizationHints,OptimizationTargetPrediction', '--no-proxy-server', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, [...chromeArgs(), '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${tmp}`, '--mute-audio', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--no-default-browser-check', '--disable-features=OptimizationGuideModelDownloading,OptimizationHints,OptimizationTargetPrediction', '--no-proxy-server', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+let chromeStderr = '';
+chrome.stderr.on('data', (d) => { chromeStderr = (chromeStderr + d).slice(-4000); });
+chrome.on('error', (e) => { chromeStderr += `\n${e.message}`; });
 const gone = once(chrome, 'exit').catch(() => {});
 let wsUrl;
 for (let i = 0; i < 480 && !wsUrl; i++) {
   await sleep(250);
   try { const [port, path] = readFileSync(join(tmp, 'DevToolsActivePort'), 'utf8').split('\n'); wsUrl = `ws://127.0.0.1:${port}${path}`; } catch { /* not yet */ }
 }
-if (!wsUrl) { chrome.kill(); throw new Error('headless Chrome did not start'); }
+if (!wsUrl) { chrome.kill(); throw chromeStartError(CHROME, chromeStderr); }
 const ws = new WebSocket(wsUrl);
 await once(ws, 'open');
 let id = 0;
@@ -93,7 +100,7 @@ async function local() {
   await b.js(click('start'));
   r.blockedOffer = await b.until(`document.getElementById('slow').hidden ? null : document.getElementById('slow').textContent`, 60_000);
   await b.shot('phone-blocked');
-  await b.js(click('replay-slow'));
+  await b.js(click('replay')); // the one recorded-run button, moved into the slow box
   r.blockedReplay = (await b.until(ended('replay-status'), 20_000))?.state;
   await b.close();
   return r;

@@ -15,11 +15,11 @@ npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz d
  23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
 ```
 
-The first run downloads about 80 MB of packages; with an empty npm cache, download and demo together took 61 s on our connection from a local copy, and 95 s and 122 s in two later runs that downloaded from GitHub. If nothing comes back in three minutes, it says so and ends; start it again.
+The demo needs a direct connection to a Nym entry gateway: on a network where a proxy, VPN or firewall blocks direct gateway connections it will fail (proxy variables are ignored, not used), and it then says so and points at the recorded run on the page. The first run downloads about 80 MB of packages; with an empty npm cache, download and demo together took 61 s on our connection from a local copy, and 95 s and 122 s in two later runs that downloaded from GitHub. If nothing comes back in three minutes, it says so and ends; start it again.
 
 Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publish a URL, so everybody can see where they run, and the agent's log fills with its callers' IP addresses. A Burrow agent publishes a [Nym](https://nym.com) address instead. It opens no port and has no domain. Callers reach it inside the Nym mixnet, and neither side learns the other's IP.
 
-[90-second video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) · [Routing report](docs/ROUTING_REPORT.md)
+[87-second video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) · [Routing report](docs/ROUTING_REPORT.md)
 
 ![The live page: the agent refused to tell its lowest price, and below that the whole message each side received](docs/caller.png)
 
@@ -75,14 +75,17 @@ Node 22 or later. Not on npm.
 git clone https://github.com/chenyiheng162-byte/burrow-bnb.git && cd burrow-bnb
 npm install --ignore-scripts
 npm test                                             # offline
-node bin/burrow.mjs demo                             # the two-process demo from the top of this page
+node bin/burrow.mjs demo                             # the two-process demo; needs a direct connection to a Nym gateway, a proxy-only network will fail
 node bin/burrow.mjs serve                            # an agent with the built-in BNB Chain tools
 node bin/burrow.mjs call nym:<address> wallet_status chain=bsc address=0x000000000000000000000000000000000000dEaD
 node bin/burrow.mjs call bsc-testnet:<agent id> exit_ip   # finds the address in the ERC-8004 registry first
 npm run build && npx --yes serve dist                # the web demo
 node scripts/mcp-check.mjs                           # stock MCP client and server over the live mixnet
 node scripts/measure.mjs 5 out.json                  # latency, connections, source IP
+LOCAL_ONLY=1 node scripts/web-check.mjs 0             # page checks without the mixnet, after npm run build
 ```
+
+`web-check` looks for Chrome or Chromium in the usual places (including a Playwright download) and adds `--no-sandbox` when run as root; set `CHROME=/path/to/chrome` to choose a specific browser, for example `CHROME=google-chrome LOCAL_ONLY=1 node scripts/web-check.mjs 0`.
 
 Built-in tools: `wallet_status` (BSC, BSC testnet, opBNB), `who_am_i` (what the agent knows about you), `tx_status`, `find_agent` (ERC-8004), `relay_testnet_tx` (a transaction you signed yourself, chain 97 only) and `exit_ip`.
 

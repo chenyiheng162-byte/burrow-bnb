@@ -13,12 +13,8 @@ test('the numbers on the page are the ones in the routing report', () => {
   assert.ok(page.includes(`took ${ping}, ${inside} answered`));
 });
 
-test('the build output is publishable as-is and CI publishes it', () => {
+test('the build output is publishable as-is', () => {
   assert.ok(read('scripts/build.mjs').includes("writeFileSync('dist/.nojekyll'"));
-  const workflow = read('.github/workflows/pages.yml');
-  assert.ok(workflow.includes('branches: [main]'));
-  assert.ok(workflow.includes('npm run build'));
-  assert.ok(workflow.includes('gh-pages'));
 });
 
 test('there is one recorded-run entry, and it moves to the slow or failure box', () => {

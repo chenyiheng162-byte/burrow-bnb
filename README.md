@@ -15,7 +15,7 @@ npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz d
  23 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
 ```
 
-The first run downloads about 80 MB of packages; with an empty npm cache, download and demo together took 61 s on our connection from a local copy, and 95 s in a later run that downloaded from GitHub. If nothing comes back in three minutes, it says so and ends; start it again.
+The first run downloads about 80 MB of packages; with an empty npm cache, download and demo together took 61 s on our connection from a local copy, and 95 s and 122 s in two later runs that downloaded from GitHub. If nothing comes back in three minutes, it says so and ends; start it again.
 
 Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publish a URL, so everybody can see where they run, and the agent's log fills with its callers' IP addresses. A Burrow agent publishes a [Nym](https://nym.com) address instead. It opens no port and has no domain. Callers reach it inside the Nym mixnet, and neither side learns the other's IP.
 
@@ -28,6 +28,16 @@ Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publi
 1. **Practice, at once.** Write what your agent may tell callers and what it keeps to itself. Then ask for both: one answer, one refusal. This runs inside the page and sends nothing, and it says so. The gate and the message format are the ones of the live agent.
 2. **Live.** Press **Start an agent in this tab**. The tab gets a Nym address, and the same two questions now go through the mixnet. Ask from the same tab, or open the link on a phone. Then ask what it knows about you: it returns everything it received, a random tag and your message, with no IP in it.
 3. **BNB Chain.** Ask it to read a wallet. That one needs a Nym exit and is the part that can be slow or fail. After 25 seconds of waiting for anything, the page offers a recorded run, a real call that is labelled as a recording.
+
+## The Nym track checklist
+
+| The track asks for | Where to check it |
+|---|---|
+| Every outbound flow listed as mixnet or clearnet, with each exception explained | [Flows](docs/ROUTING_REPORT.md#flows) |
+| Source IP with and without the mixnet | **Compare IP addresses** on the page; [recorded on four machines](docs/ROUTING_REPORT.md#source-ip) |
+| Detection or prevention of an accidental bypass | `npm test` (offline); [report](docs/ROUTING_REPORT.md#preventing-an-accidental-bypass); `strace` check in the [`live` workflow](.github/workflows/live.yml) |
+| Latency of at least three flows with and without the mixnet | [Measurements](docs/ROUTING_REPORT.md#measurements): five flows, four of them with a direct baseline |
+| Working end to end on BNB Chain | Wallet and transaction lookups on BSC and BSC testnet and ERC-8004 lookups on BSC, in the same measurements. No card of ours is on chain yet ([limits](#limits)) |
 
 ## What it does
 
@@ -81,9 +91,10 @@ Built-in tools: `wallet_status` (BSC, BSC testnet, opBNB), `who_am_i` (what the 
 ```sh
 node bin/burrow.mjs card nym:<address> --name "My agent" --chain bsc-testnet    # prints the card and the call, sends nothing
 BURROW_KEY_FILE=<throwaway testnet key> node scripts/publish-testnet.mjs nym:<address> --name "My agent"
+node scripts/publish-testnet.mjs nym:<address> --name "My agent" --sponsored   # no wallet, no tBNB
 ```
 
-The second command reads the nonce, gas price and balance, relays the signed transaction and waits for the receipt, all through the mixnet. The registries are the ERC-8004 ones on BNB Chain: `0x8004A169…a432` (BSC) and `0x8004A818…BD9e` (BSC testnet).
+The second command reads the nonce, gas price and balance, relays the signed transaction and waits for the receipt, all through the mixnet. With `--sponsored` the gas is paid by MegaFuel, the testnet paymaster that BNB Chain's [bnbagent-sdk](https://github.com/bnb-chain/bnbagent-sdk) uses, and the key is made in memory and thrown away. The registries are the ERC-8004 ones on BNB Chain: `0x8004A169…a432` (BSC) and `0x8004A818…BD9e` (BSC testnet).
 
 ## What was measured
 
@@ -94,7 +105,7 @@ On one busy laptop with a VPN, 24 to 26 December 2026 UTC ([routing report](docs
 | Web page: a question that stays inside the mixnet | 57 of 63 visits; in 5 of the other 6 Nym's API was failing and the agent could not start. Since the fixes below: **19 of 19** | median 13 s from the click, with joining the mixnet. Since the fixes: slowest 30 s, before: 151 s |
 | Web page: the closed tool | refused by the agent in 27 of 28 visits; one visit got no answer at all. Since the fixes: 19 of 19 | median 2 s, slowest 18 s |
 | Web page: a BSC wallet, through a Nym exit | 37 of 63 visits. Since the fixes: **19 of 19** | since the fixes: median 21 s, slowest 58 s; 94 s in the run filmed for the video, which is not counted here |
-| `burrow demo`: one answer and one refusal ([runs](docs/evidence/demo-runs.txt)) | 23 of 24. Since the fixes: 14 of 14 | done after 22 to 47 s since the fixes |
+| `burrow demo`: one answer and one refusal ([runs](docs/evidence/demo-runs.txt)) | 24 of 25. Since the fixes: 15 of 15 | done after 22 to 47 s since the fixes |
 | Command line: a question that stays inside the mixnet | 24 of 24 | median 2.3 s |
 | Command line: questions that need an exit | 87 of 96. The last run alone: 20 of 20 (made before the last change to how exits are opened) | medians 5 to 9 s, slowest 167 s; 0.2 s without the mixnet |
 

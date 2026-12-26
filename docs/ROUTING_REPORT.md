@@ -196,7 +196,14 @@ Recompute the tables with `node scripts/report.mjs --write`. Measure again with 
 
 ## Source IP
 
-`exit_ip` asks `api.ipify.org` through the agent. In `live-local-1` the service saw 89.58.x.x through the agent and a different address directly. The direct one is withheld because it belongs to a home connection. The page's **Compare IP addresses** button shows yours, and the `live` workflow prints both for a GitHub runner.
+`exit_ip` asks `api.ipify.org` through the agent. In `live-local-1` the service saw 89.58.x.x through the agent and a different address directly. The direct one is withheld because it belongs to a home connection. The page's **Compare IP addresses** button shows yours. The `live` workflow prints both for a GitHub runner; these addresses belong to GitHub and to the Nym exit, so they are not masked:
+
+| Raw file | What api.ipify.org saw directly | What it saw through the agent |
+|---|---|---|
+| live-ci-1.json | 57.154.4.118 | 185.246.188.214 |
+| live-ci-2.json | 20.175.12.178 | 103.82.101.76 |
+| live-ci-3.json | 3.42.157.118 | 85.17.180.121 |
+| live-ci-4.json | 40.124.103.247 | 45.95.169.133 |
 
 ## Ordinary MCP client and server
 

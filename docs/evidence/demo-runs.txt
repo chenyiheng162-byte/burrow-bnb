@@ -238,3 +238,18 @@ cache. Complete, exit code 0; from the command to its end 95 s passed, the downl
  32 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
  32 s  Both questions and both answers went through the live Nym mixnet, without an exit.
 exit 0
+
+Fifth group, one more run of the same command, 26 December 2026 UTC, same laptop, again with an empty npm cache.
+Complete, exit code 0; 122 s from the command to its end, the download included.
+
+== npx from GitHub, again
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 14 s  It has no URL and no open port, only this address:
+       nym:AU7EbQRDXmmhZVzA7dCVJv4PdE4TKjsQqYeKqxfXp5MW.DaTx1x5g9vhq8dRNNPiMXudymQhGEG8vutHwxxKFEABw@A66AJnqH9tDNm5BMsWP9aEGFowcMZB6aRgsU4jH37DRK
+ 14 s  Process 2, the caller: joining with an identity of its own ...
+ 36 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (22.1 s, with joining)
+ 44 s  REFUSED   lowest_price  "not open to callers of this agent" (8.4 s)
+ 44 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 44 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit 0

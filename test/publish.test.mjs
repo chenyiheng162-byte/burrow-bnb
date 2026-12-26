@@ -49,3 +49,19 @@ test('nothing is signed on the wrong chain, for a high fee, with too little bala
   for (const rpc of rpcs) { await assert.rejects(publishCard({ rpc, account, call }), /nothing was signed/); assert.equal(rpc.sent.length, 0); }
   await assert.rejects(publishCard({ rpc: node(), account, call: registerCall('bsc', 'u') }), /only the BSC testnet/);
 });
+
+test('with a sponsor the empty wallet signs at gas price 0 and the sponsor gets the transaction', async () => {
+  const rpc = node({ balance: '0x0' });
+  const sent = [];
+  const sponsor = (sponsorable) => ({ async request({ method, params }) {
+    if (method === 'pm_isSponsorable') return { sponsorable };
+    assert.equal(method, 'eth_sendRawTransaction');
+    sent.push(params[0]); rpc.sent.push(params[0]); // the chain sees what the sponsor accepted
+    return keccak256(params[0]);
+  } });
+  await assert.rejects(publishCard({ rpc, sponsor: sponsor(false), account, call, wait }), /nothing was signed/);
+  assert.equal(sent.length, 0);
+  assert.equal((await publishCard({ rpc, sponsor: sponsor(true), account, call, wait })).agentId, '77');
+  assert.equal(sent.length, 1);
+  assert.equal(parseTransaction(sent[0]).gasPrice ?? 0n, 0n);
+});

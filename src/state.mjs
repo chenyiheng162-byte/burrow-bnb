@@ -1,7 +1,7 @@
 // Nym's WASM client keeps its keys in IndexedDB, which Node does not have. An agent's
 // Nym address is those keys, so they are copied to a file and put back on start.
 import 'fake-indexeddb/auto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { deserialize, serialize } from 'node:v8';
 
@@ -34,8 +34,20 @@ export async function saveState(file, clientId, address) {
   renameSync(tmp, file);
 }
 
-export async function loadState(file) {
+// The state file is the agent's identity and is not encrypted; saveState writes it readable
+// only by its owner (0600, in a 0700 folder). Say so at start, and say more if the
+// permissions have been loosened since.
+export function keyFileWarning(file, mode) {
+  const shared = (mode & 0o077) !== 0;
+  return `warning: the key file ${file} is not encrypted; anyone who can read it can become this agent. `
+    + (shared
+      ? `It is currently readable by others (mode ${(mode & 0o777).toString(8)}); run: chmod 600 ${file}`
+      : 'It is readable only by you; keep it that way and back it up like a key.');
+}
+
+export async function loadState(file, { log = (s) => console.error(s) } = {}) {
   if (!existsSync(file)) return null;
+  log(keyFileWarning(file, statSync(file).mode));
   const { clientId, address, dbs } = deserialize(readFileSync(file));
   for (const { name, version, stores } of dbs) {
     const open = indexedDB.open(name, version);

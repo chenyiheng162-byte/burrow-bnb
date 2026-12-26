@@ -26,7 +26,7 @@ Nothing falls back to clearnet when the mixnet fails. The call fails.
 
 - **Node.** [`src/guard.mjs`](../src/guard.mjs) is armed first. It allows the Nym API and the host and port of each entry gateway the API lists. `npm test` checks that a direct IP connection, `fetch` to a BNB node, a gateway host on another port, another loopback port, a Unix socket, a listening port and a child process are all refused. During development it also stopped a request that a proxy variable had redirected to a local proxy; Burrow now drops those variables.
 - **Browser.** The page's Content-Security-Policy does not list any BNB Chain host. It has to allow `wss:` in general because gateways are chosen at run time, so a deliberately written WebSocket to elsewhere would get out.
-- **From outside.** `scripts/syscall-check.mjs` runs the agent under `strace` on Linux and compares every address it asked the operating system to reach, native code included, with the Nym API and the gateways that API lists. It is a step of the `live` workflow and has not been run yet; its parser is tested offline.
+- **From outside.** `scripts/syscall-check.mjs` runs the agent under `strace` on Linux and compares every address it asked the operating system to reach, native code included, with the Nym API and the gateways that API lists. It is a step of the `live` workflow; its parser is tested offline. In the one run so far, 26 December 2026 ([raw](evidence/syscalls-ci-1.json)), the agent answered `who_am_i`, `wallet_status` and `exit_ip`; `strace` saw the Nym API (9), Nym entry gateways (10), name lookups (21, the names were not inspected), port 0 connects that send nothing (8), and nothing else.
 - **Limits.** The connection counts below come from Node's own socket events for the main thread, not from a packet capture.
 
 ## Measurements
@@ -34,6 +34,8 @@ Nothing falls back to clearnet when the mixnet fails. The call fails.
 One round asks the agent five things in turn. Agent and caller are separate processes, each with its own Nym identity. "Direct" does the same work without the mixnet. "Burrow" is the whole trip: caller, mixnet, agent, exit, BNB Chain and back. A call is given up after 180 s. A question the agent answers without going outside is the first row.
 
 <!-- measured:start -->
+### One busy laptop behind a VPN
+
 Runs: 7. Calls through Burrow: 111 answered of 120.
 
 | What the agent was asked | Direct, median | Burrow, median | Burrow, slowest answer | Burrow, answered |
@@ -121,11 +123,48 @@ Web page, two separate browser profiles, one after the other. The first question
 | web-local-9.json | 13.8 s | 20.3 s | 168.6 s | no answer | no |
 | web-local-9.json | 10.9 s | 19.3 s | 167.5 s | no answer | no |
 | web-local-9.json | 9.3 s | 12.7 s | 167.9 s | no answer | no |
+
+### Four GitHub-hosted runners (the `live` workflow)
+
+Runs: 4. Calls through Burrow: 100 answered of 100.
+
+| What the agent was asked | Direct, median | Burrow, median | Burrow, slowest answer | Burrow, answered |
+|---|---|---|---|---|
+| wallet_status on BSC | 0.1 s | 2.6 s | 12.3 s | 20 of 20 |
+| tx_status on BSC testnet | 0.1 s | 2.3 s | 16.4 s | 20 of 20 |
+| find_agent on BSC (ERC-8004) | 0.1 s | 3.7 s | 16.0 s | 20 of 20 |
+| exit_ip (api.ipify.org) | 0.1 s | 1.6 s | 20.6 s | 20 of 20 |
+| agent ping (never leaves the mixnet) | - | 1.0 s | 6.9 s | 20 of 20 |
+
+| Raw file | Agent up after | Caller joined after | Agent process: TCP connections opened | Agent: clearnet attempts refused | Agent: listening sockets | Caller process, after the direct baseline |
+|---|---|---|---|---|---|---|
+| live-ci-1.json | 8.4 s | 6.2 s | Nym API (6), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
+| live-ci-2.json | 5.7 s | 5.6 s | Nym API (3), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
+| live-ci-3.json | 7.2 s | 7.2 s | Nym API (4), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
+| live-ci-4.json | 7.4 s | 6.5 s | Nym API (4), Nym entry gateway (6) | 0 | 0 | Nym API (3), Nym entry gateway (2) |
+
+Web page, two separate browser profiles, one after the other. The first question, which stays inside the mixnet: 12 answered of 12 visits. A BSC wallet read through an exit: 12 of 12. All of these visits also ask for the tool that is not open: refused by the agent in 12 of 12.
+
+| Raw file | Agent tab up after | First answer after, with joining the mixnet | Wallet answer after | Wallet read | Caller's Nym address found in what the agent received |
+|---|---|---|---|---|---|
+| web-ci-1.json | 7.0 s | 9.4 s | 14.2 s | answered | no |
+| web-ci-1.json | 7.6 s | 10.0 s | 12.7 s | answered | no |
+| web-ci-1.json | 7.5 s | 10.6 s | 17.8 s | answered | no |
+| web-ci-2.json | 6.4 s | 8.2 s | 10.3 s | answered | no |
+| web-ci-2.json | 5.4 s | 7.3 s | 13.0 s | answered | no |
+| web-ci-2.json | 5.8 s | 9.4 s | 14.8 s | answered | no |
+| web-ci-3.json | 7.9 s | 12.4 s | 16.6 s | answered | no |
+| web-ci-3.json | 10.0 s | 10.6 s | 12.7 s | answered | no |
+| web-ci-3.json | 7.9 s | 7.9 s | 23.2 s | answered | no |
+| web-ci-4.json | 6.6 s | 8.8 s | 15.1 s | answered | no |
+| web-ci-4.json | 6.6 s | 8.5 s | 12.1 s | answered | no |
+| web-ci-4.json | 6.9 s | 8.2 s | 11.2 s | answered | no |
 <!-- measured:end -->
 
 How to read it:
 
-- **Only one machine so far.** All of this is from one busy laptop with a commercial VPN and a load average of 30 to 45, where long-running background jobs are given low priority by a local script. That may slow the mixnet client; we did not separate it from the network. The `live` workflow for clean machines is in the repository and has not been run yet.
+- **The laptop.** Everything under the first heading is from one busy laptop with a commercial VPN and a load average of 30 to 45, where long-running background jobs are given low priority by a local script. That may slow the mixnet client; we did not separate it from the network. 
+- **The GitHub runners.** The second heading is [one run of the `live` workflow](https://github.com/chenyiheng162-byte/burrow-bnb/actions/runs/51874662464) on 26 December 2026 UTC: four Linux runners, load average about 1, each with 5 command line rounds and 3 web page visits. All 100 calls through Burrow and all 12 visits were answered. These are data centre machines and one short window of time; they do not show that the slow hours seen on the laptop cannot happen there. No exit was replaced during the command line runs. The bullets below are about the laptop runs.
 - The runs are very different: `live-local-1` answered everything, and `live-local-2`, 16 minutes later, met one exit after another that did not work and was stopped after its first saved round. Between them the way of opening exits changed from two at a time with a 40 s limit to the one described in the README. `web-local-1` is from before that change and `web-local-2` from after it.
 - `live-local-3`, `web-local-3` and later are from after a second fix. Until then a question gave up after three tries of 45 s, and waiting for a new exit used up those tries. Now it goes on for up to 165 s in all. In `web-local-3` one wallet answer arrived after 152 s that would have been an error before. These runs also met better exits, so the numbers do not show how much the fix is worth.
 - That same visit needed 98 s for its first answer, which uses no exit. The caller had sent its question four times. We do not know which hop was slow.

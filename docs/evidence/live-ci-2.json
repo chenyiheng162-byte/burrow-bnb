@@ -1,0 +1,469 @@
+{
+ "at": "2026-12-26T01:02:24.444Z",
+ "node": "v24.24.0",
+ "platform": "linux",
+ "rounds": 5,
+ "load": [
+  0.7,
+  0.2,
+  0.1
+ ],
+ "samples": [
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 211
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 186
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 153
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 70
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 29
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 23
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 26
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 33
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 25
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 26
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 48
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 29
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 26
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 23
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 88
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 29
+  },
+  {
+   "route": "direct",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 25
+  },
+  {
+   "route": "direct",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 22
+  },
+  {
+   "route": "direct",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 25
+  },
+  {
+   "route": "direct",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 33
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 1549,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 2257,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 8487,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 5170,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 9242,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 538,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 1764,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 1613,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 3074,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 1587,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 1144,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 2887,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 1557,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 3565,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 1361,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 843,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 2126,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 1666,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 3078,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 1634,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "agent ping (never leaves the mixnet)",
+   "ok": true,
+   "ms": 778,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "wallet_status on BSC",
+   "ok": true,
+   "ms": 2643,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "tx_status on BSC testnet",
+   "ok": true,
+   "ms": 2256,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "find_agent on BSC (ERC-8004)",
+   "ok": true,
+   "ms": 5535,
+   "sends": 1
+  },
+  {
+   "route": "burrow",
+   "flow": "exit_ip (api.ipify.org)",
+   "ok": true,
+   "ms": 1790,
+   "sends": 1
+  }
+ ],
+ "agentJoinMs": 5731,
+ "callerJoinMs": 5570,
+ "sourceIp": {
+  "direct": "20.175.12.178",
+  "viaAgent": "103.82.101.76",
+  "differ": true
+ },
+ "agent": {
+  "openedTcp": [
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "validator.nymtech.net:443"
+   },
+   {
+    "phase": "setup",
+    "target": "exits-nl-24.aurorasky.org:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "silentrelay7.testnet25.capetown:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "gateway10.petroff-staking.space:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "exits-nl-24.aurorasky.org:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "gateway10.petroff-staking.space:9001"
+   },
+   {
+    "phase": "setup",
+    "target": "silentrelay7.testnet25.capetown:9001"
+   }
+  ],
+  "refused": [],
+  "listeningSockets": 0
+ },
+ "callerTcp": [
+  {
+   "phase": "direct baseline",
+   "target": "bsc-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "bsc-testnet-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "bsc-dataseed.bnbchain.org:443"
+  },
+  {
+   "phase": "direct baseline",
+   "target": "api.ipify.org:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "gw.nymers.com:9001"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "validator.nymtech.net:443"
+  },
+  {
+   "phase": "caller setup",
+   "target": "gw.nymers.com:9001"
+  }
+ ],
+ "callerRefused": [],
+ "exitsReplaced": 0,
+ "summary": [
+  {
+   "flow": "agent ping (never leaves the mixnet)",
+   "direct": null,
+   "burrow": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 843,
+    "worstMs": 1549
+   }
+  },
+  {
+   "flow": "wallet_status on BSC",
+   "direct": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 26,
+    "worstMs": 211
+   },
+   "burrow": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 2257,
+    "worstMs": 2887
+   }
+  },
+  {
+   "flow": "tx_status on BSC testnet",
+   "direct": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 23,
+    "worstMs": 186
+   },
+   "burrow": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 1666,
+    "worstMs": 8487
+   }
+  },
+  {
+   "flow": "find_agent on BSC (ERC-8004)",
+   "direct": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 48,
+    "worstMs": 153
+   },
+   "burrow": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 3565,
+    "worstMs": 5535
+   }
+  },
+  {
+   "flow": "exit_ip (api.ipify.org)",
+   "direct": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 33,
+    "worstMs": 70
+   },
+   "burrow": {
+    "ok": 5,
+    "of": 5,
+    "medianMs": 1634,
+    "worstMs": 9242
+   }
+  }
+ ]
+}

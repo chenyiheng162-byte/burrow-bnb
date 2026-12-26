@@ -1,0 +1,147 @@
+{
+ "demo": "dist/ of this commit",
+ "local": {
+  "ready": true,
+  "practiceQuote": {
+   "state": "ok",
+   "text": "ANSWERED (practice). Your agent said: \"My own words.\""
+  },
+  "practiceRefused": {
+   "state": "refused",
+   "text": "REFUSED (practice). Your agent sent back \"not open to callers of this agent\". Your lowest price stayed with you."
+  },
+  "bypass": {
+   "state": "ok",
+   "text": "Refused. The browser blocked a direct request to bsc-dataseed.bnbchain.org because this page's security policy does not allow it."
+  },
+  "replay": {
+   "state": "ok",
+   "text": "Recording. Answer after 4.8 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141279483: 18,150,244.5417 BNB, 315,653.1157 USDT, 2,058.6803 USDC."
+  },
+  "overflow": false,
+  "blockedOffer": "Here is what a run looks like when Nym lets you in. Show the recorded run",
+  "blockedReplay": "ok"
+ },
+ "visits": [
+  {
+   "at": "2026-12-26T01:04:38.247Z",
+   "load": 0.8,
+   "agentUpMs": 6351,
+   "answerMs": 8176,
+   "first": "answered",
+   "firstText": "Answer after 2.0 s: Logo design: 0.2 BNB, two days. Next, already selected: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 1244,
+    "text": "Refused by the agent after 1.1 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next, already selected: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 952,
+    "text": "Answer after 0.9 s: You are ASqvM7wRxxgtVYysyCh4nT. That is a random tag, and with your message it is all I received. Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer."
+   },
+   "chainMs": 10293,
+   "outcome": "answered",
+   "text": "Answer after 10.2 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141509392: 18,150,293.8411 BNB, 315,664.1677 USDT, 2,065.159 USDC.",
+   "agentSaw": [
+    {
+     "tag": "ASqvM7wRxxgtVYysyCh4nT",
+     "received": "{\"v\":1,\"id\":\"c0ef2b0d8be2bcb2e0f09d020798deea\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "ASqvM7wRxxgtVYysyCh4nT",
+     "received": "{\"v\":1,\"id\":\"ebc5594b65712c4b2e971e09163c2794\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "ASqvM7wRxxgtVYysyCh4nT",
+     "received": "{\"v\":1,\"id\":\"cdabf01a6d1d91161a865972f86dc840\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "ASqvM7wRxxgtVYysyCh4nT",
+     "received": "{\"v\":1,\"id\":\"5b2d0d5347093d5b9bdc9c3c6d15b4f2\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-26T01:05:06.958Z",
+   "load": 1,
+   "agentUpMs": 5445,
+   "answerMs": 7260,
+   "first": "answered",
+   "firstText": "Answer after 1.5 s: Logo design: 0.2 BNB, two days. Next, already selected: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 947,
+    "text": "Refused by the agent after 0.8 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next, already selected: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 1249,
+    "text": "Answer after 1.2 s: You are S3MeNSuzAfEi2hjYEUucvH. That is a random tag, and with your message it is all I received. Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer."
+   },
+   "chainMs": 13048,
+   "outcome": "answered",
+   "text": "Answer after 12.9 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141509458: 18,150,293.8519 BNB, 315,664.1677 USDT, 2,065.159 USDC.",
+   "agentSaw": [
+    {
+     "tag": "S3MeNSuzAfEi2hjYEUucvH",
+     "received": "{\"v\":1,\"id\":\"5485f555bddc3cde77bea464aac14324\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "S3MeNSuzAfEi2hjYEUucvH",
+     "received": "{\"v\":1,\"id\":\"208fc332dbb5f49f7c42d5498fa9b047\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "S3MeNSuzAfEi2hjYEUucvH",
+     "received": "{\"v\":1,\"id\":\"f69fb4b02783565ad53f83f4686bfac6\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "S3MeNSuzAfEi2hjYEUucvH",
+     "received": "{\"v\":1,\"id\":\"49fe769bd38069027b5042e4bf77d25b\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  },
+  {
+   "at": "2026-12-26T01:05:36.603Z",
+   "load": 1.2,
+   "agentUpMs": 5752,
+   "answerMs": 9415,
+   "first": "answered",
+   "firstText": "Answer after 2.1 s: Logo design: 0.2 BNB, two days. Next, already selected: its lowest price, which the owner did not open.",
+   "lowest": {
+    "state": "refused",
+    "ms": 1536,
+    "text": "Refused by the agent after 1.3 s: not open to callers of this agent. The question went through the mixnet and stopped at the gate. Next, already selected: what it knows about you."
+   },
+   "me": {
+    "state": "ok",
+    "ms": 940,
+    "text": "Answer after 0.9 s: You are SXRonua5YLAiPZpJow81dm. That is a random tag, and with your message it is all I received. Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer."
+   },
+   "chainMs": 14840,
+   "outcome": "answered",
+   "text": "Answer after 14.7 s: 0x000000000000000000000000000000000000dEaD on BSC, block 141509534: 18,150,293.8642 BNB, 315,664.1677 USDT, 2,065.159 USDC.",
+   "agentSaw": [
+    {
+     "tag": "SXRonua5YLAiPZpJow81dm",
+     "received": "{\"v\":1,\"id\":\"044507e44617fe624c88763f54302b24\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"quote\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "SXRonua5YLAiPZpJow81dm",
+     "received": "{\"v\":1,\"id\":\"f78d15a8cb4f5e3117c299cbf23979f6\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"lowest_price\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "SXRonua5YLAiPZpJow81dm",
+     "received": "{\"v\":1,\"id\":\"87be5877f6d534f52561a1cfab5405d3\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"who_am_i\",\"arguments\":{}}}}"
+    },
+    {
+     "tag": "SXRonua5YLAiPZpJow81dm",
+     "received": "{\"v\":1,\"id\":\"fae77167170036e36b4a83529e881cfa\",\"body\":{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"wallet_status\",\"arguments\":{\"chain\":\"bsc\",\"address\":\"0x000000000000000000000000000000000000dEaD\"}}}}"
+    }
+   ],
+   "callerAddressReachedAgent": false
+  }
+ ]
+}

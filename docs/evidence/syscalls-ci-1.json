@@ -1,0 +1,25 @@
+{
+ "at": "2026-12-26T01:08:39.472Z",
+ "node": "v24.24.0",
+ "calls": [
+  {
+   "tool": "who_am_i",
+   "answered": true
+  },
+  {
+   "tool": "wallet_status",
+   "answered": true
+  },
+  {
+   "tool": "exit_ip",
+   "answered": true
+  }
+ ],
+ "seen": {
+  "Nym API": 9,
+  "Nym entry gateway": 10,
+  "name lookup": 21,
+  "port 0 (choosing an address, sends nothing)": 8
+ },
+ "other": []
+}

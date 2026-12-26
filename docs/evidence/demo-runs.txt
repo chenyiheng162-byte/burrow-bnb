@@ -1,4 +1,4 @@
-Every counted run of `burrow demo` on 25 December 2026, one laptop behind a VPN. A public address of a finished demo is
+Every counted run of `burrow demo` on 25 and 26 December 2026, one laptop behind a VPN. A public address of a finished demo is
 of no use to anybody: its keys were deleted when it ended.
 
 First group, 6 of 6, before new addresses were checked for a gateway that takes no data (web-page-diagnosis.txt).
@@ -222,3 +222,19 @@ exit 0 2026-12-25T10:56:07Z
  24 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
  24 s  Both questions and both answers went through the live Nym mixnet, without an exit.
 exit 0 2026-12-25T10:56:42Z
+
+==== fourth group
+One run through npx from the public GitHub address at the top of the README, 26 December 2026 UTC, same laptop, empty npm
+cache. Complete, exit code 0; from the command to its end 95 s passed, the download included.
+
+== npx from GitHub
+  0 s  An ordinary MCP server is up on 127.0.0.1. Its tools: quote, lowest_price.
+  0 s  Process 1, the agent: joining the Nym mixnet and opening only "quote" ...
+ 11 s  It has no URL and no open port, only this address:
+       nym:8mQHmGAGnUx7N15bhBCg8oYpB38heWzmUEFq91nL9TPM.C61mqbNLjfuo2hbeED9tN5GyTkxA6drfvACkpYCcrHNz@CmLp3GDhBTQDUjQNBUBCEBfB3Xmt1qJqfF8tS7VwxJi6
+ 11 s  Process 2, the caller: joining with an identity of its own ...
+ 30 s  ANSWERED  quote         "Logo design: 0.2 BNB, two days." (18.4 s, with joining)
+ 32 s  REFUSED   lowest_price  "not open to callers of this agent" (2.0 s)
+ 32 s  What the server behind the agent saw: quote from 127.0.0.1. No caller IP, and the refused question never got there.
+ 32 s  Both questions and both answers went through the live Nym mixnet, without an exit.
+exit 0

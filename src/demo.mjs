@@ -10,6 +10,21 @@ import { createInterface } from 'node:readline';
 import { DESK, deskAnswer } from './desk.mjs';
 import { childEnv } from './noproxy.mjs';
 
+// A failed demo used to end with a raw gateway error and no way forward. The usual cause is
+// the network: joining needs a direct connection to a Nym entry gateway, which a proxy,
+// VPN or firewall can block (proxy variables are ignored, not used, so they cannot help).
+export function demoFailureHint(error) {
+  const why = String(error?.message ?? error).split('\n')[0];
+  return [
+    `The demo did not finish: ${why}`,
+    'Next steps: joining the mixnet needs a direct connection to a Nym entry gateway.',
+    'A proxy, VPN or firewall that blocks direct gateway connections will make this fail;',
+    'proxy variables are ignored, not used. Try again, or try a network that allows direct',
+    'connections, such as a phone hotspot. To see a run that worked, watch the recorded run',
+    'or the 87-second video at https://chenyiheng162-byte.github.io/burrow-bnb/',
+  ].join('\n       ');
+}
+
 export async function demo(bin, { print = console.log, limitMs = 180_000 } = {}) {
   const started = Date.now();
   const say = (text) => print(`${String(Math.round((Date.now() - started) / 1000)).padStart(3)} s  ${text}`);
@@ -68,6 +83,9 @@ export async function demo(bin, { print = console.log, limitMs = 180_000 } = {})
     const good = quote.text === DESK.quote && closed.refused && calls.length === 1 && calls[0].tool === 'quote';
     say(good ? 'Both questions and both answers went through the live Nym mixnet, without an exit.' : 'This is not what should have happened.');
     return good;
+  } catch (e) {
+    say(demoFailureHint(e));
+    return false;
   } finally {
     for (const c of children) c.kill('SIGTERM');
     await Promise.all(children.map((c) => (c.exitCode !== null || c.signalCode ? null : Promise.race([once(c, 'exit'), new Promise((r) => setTimeout(r, 4000))]))));

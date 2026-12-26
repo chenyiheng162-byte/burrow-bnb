@@ -135,3 +135,20 @@ test('only the named tools of a forwarded server can be seen or called', async (
   assert.equal((await h([{ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'withdraw' } }], {})).error.code, -32600);
   assert.deepEqual(sent, ['tools/list', 'tools/call']);
 });
+
+test('a local MCP server that is down or slow is named, not left as "fetch failed"', async () => {
+  for (const [thrown, message] of [
+    [new TypeError('fetch failed'), 'the local MCP server could not be reached'],
+    [new DOMException('aborted', 'TimeoutError'), 'the local MCP server did not answer in 120 s'],
+  ]) {
+    const h = createForwarder('http://127.0.0.1:3000/mcp', { tools: 'all', fetch: async () => { throw thrown; } });
+    await assert.rejects(h({ jsonrpc: '2.0', id: 1, method: 'ping' }, {}), { message });
+  }
+});
+
+test('an event stream may carry lines that are not JSON before the answer', async () => {
+  const body = 'data: keep-alive\n\ndata: {"jsonrpc":"2.0","id":1,"result":{}}\n\n';
+  const fetch = async () => new Response(body, { headers: { 'content-type': 'text/event-stream' } });
+  const h = createForwarder('http://127.0.0.1:3000/mcp', { tools: 'all', fetch });
+  assert.deepEqual(await h({ jsonrpc: '2.0', id: 1, method: 'ping' }, {}), { jsonrpc: '2.0', id: 1, result: {} });
+});

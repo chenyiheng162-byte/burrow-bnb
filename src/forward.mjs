@@ -19,9 +19,15 @@ export function createForwarder(target, { tools, fetch = globalThis.fetch } = {}
     }
     const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
     if (from.session && msg.method !== 'initialize') headers['mcp-session-id'] = from.session;
-    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(msg), redirect: 'error', signal: AbortSignal.timeout(120_000) });
-    from.session = res.headers.get('mcp-session-id') ?? from.session; // the caller keeps it, not this process
-    const text = await res.text();
+    let res;
+    let text;
+    try {
+      res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(msg), redirect: 'error', signal: AbortSignal.timeout(120_000) });
+      from.session = res.headers.get('mcp-session-id') ?? from.session; // the caller keeps it, not this process
+      text = await res.text();
+    } catch (e) { // fetch alone only says "fetch failed", which the caller would read as the mixnet failing
+      throw new Error(e.name === 'TimeoutError' ? 'the local MCP server did not answer in 120 s' : 'the local MCP server could not be reached');
+    }
     if (msg.id === undefined) return null;
     const answer = pick(text, res, msg.id);
     if (open && msg.method === 'tools/list' && Array.isArray(answer.result?.tools)) answer.result.tools = answer.result.tools.filter((t) => open.has(t?.name));
@@ -34,7 +40,8 @@ function pick(text, res, id) {
     for (const event of text.split(/\r?\n\r?\n/)) {
       const data = event.split(/\r?\n/).filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trimStart()).join('\n');
       if (!data) continue;
-      const m = JSON.parse(data);
+      let m;
+      try { m = JSON.parse(data); } catch { continue; } // a keep-alive or other text that is not JSON-RPC
       if (m.id === id && ('result' in m || 'error' in m)) return m;
     }
     throw new Error('the local MCP server sent no answer');

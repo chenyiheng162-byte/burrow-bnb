@@ -1,6 +1,6 @@
 # Burrow
 
-A BNB Chain agent you can call but cannot locate.
+Call a BNB Chain agent over Nym without connecting to it directly.
 
 **[Open the page](https://chenyiheng162-byte.github.io/burrow-bnb/)** and press two buttons: your agent answers one question and refuses another. That first round is practice inside the page; the next button puts the same agent on the live Nym mixnet. Or run both sides on your own machine, over the mixnet, with one command (Node 22 or later; no key, no wallet):
 
@@ -17,7 +17,7 @@ npx --yes https://github.com/chenyiheng162-byte/burrow-bnb/archive/main.tar.gz d
 
 The demo needs a direct connection to a Nym entry gateway: on a network where a proxy, VPN or firewall blocks direct gateway connections it will fail (proxy variables are ignored, not used), and it then says so and points at the recorded run on the page. The first run downloads about 80 MB of packages; with an empty npm cache, download and demo together took 61 s on our connection from a local copy, and 95 s and 122 s in two later runs that downloaded from GitHub. If nothing comes back in three minutes, it says so and ends; start it again.
 
-Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publish a URL, so everybody can see where they run, and the agent's log fills with its callers' IP addresses. A Burrow agent publishes a [Nym](https://nym.com) address instead. It opens no port and has no domain. Callers reach it inside the Nym mixnet, and neither side learns the other's IP.
+A Burrow agent can publish a [Nym](https://nym.com) address in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry. It needs no public listening port or domain. The mixnet delivers messages without sharing either side's IP with the other. Each entry gateway still sees the IP of the device that connects to it.
 
 [87-second video](https://chenyiheng162-byte.github.io/burrow-bnb/burrow-demo.mp4) · [Routing report](docs/ROUTING_REPORT.md)
 
@@ -26,8 +26,8 @@ Agents in the [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) registry publi
 ## Try it in a minute
 
 1. **Practice, at once.** Write what your agent may tell callers and what it keeps to itself. Then ask for both: one answer, one refusal. This runs inside the page and sends nothing, and it says so. The gate and the message format are the ones of the live agent.
-2. **Live.** Press **Start an agent in this tab**. The tab gets a Nym address, and the same two questions now go through the mixnet. Ask from the same tab, or open the link on a phone. Then ask what it knows about you: it returns everything it received, a random tag and your message, with no IP in it.
-3. **BNB Chain.** Ask it to read a wallet. That one needs a Nym exit and is the part that can be slow or fail. After 25 seconds of waiting for anything, the page offers a recorded run, a real call that is labelled as a recording.
+2. **Live.** Press **Start an agent in this tab**. The tab gets a Nym address, and the same two questions now go through the mixnet. Ask from the same tab, or open the link on a phone. Ask what it knows about you. It returns the random tag and your message. The tag contains no caller IP.
+3. **BNB Chain.** Ask it to read a wallet. That one needs a Nym exit and is the part that can be slow or fail. If starting the agent or waiting for a reply takes more than 25 seconds, the page offers a recorded call and labels it as a recording.
 
 ## The Nym track checklist
 
@@ -157,6 +157,6 @@ Our other Nym entry, [Mixlatch](https://github.com/chenyiheng162-byte/mixlatch-b
 
 ## AI disclosure
 
-Code, tests and documents were written with an AI coding assistant (Claude). Measurements come from real runs; the raw files are in [`docs/evidence/`](docs/evidence/).
+Claude and Codex assisted with code, tests and documentation. Measurements come from real runs; the raw files are in [`docs/evidence/`](docs/evidence/).
 
 MIT licence. Uses Nym's Apache-2.0 packages, MIT `viem` and `qrcode-generator`, and Apache-2.0 `fake-indexeddb`.

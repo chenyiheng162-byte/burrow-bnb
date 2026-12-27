@@ -76,7 +76,7 @@ async function local() {
   const firstButton = await small.until(`document.readyState === 'complete' && document.getElementById('ask-quote')?.getBoundingClientRect().bottom`, 20_000);
   await small.close();
   const p = await open(demo, 390, 844);
-  const r = { smallScreen: firstButton > 0 && firstButton <= 568 };
+  const r = { smallScreen: firstButton > 0 && firstButton <= 568, firstButton };
   r.ready = Boolean(await p.until(`document.getElementById('start').disabled === false`, 120_000));
   await p.shot('phone-first');
   const press = async (id) => { await p.js(click(id)); await sleep(300); return p.js(`({ state: document.getElementById('practice-status').dataset.state, text: document.getElementById('practice-status').textContent })`); };

@@ -158,6 +158,7 @@ function showCaller(address, note) {
   target = address;
   $('target').textContent = `nym:${address}`;
   $('caller-side').hidden = false;
+  $('send').disabled = false;
   box('call-status', 'idle', note);
 }
 
@@ -265,6 +266,7 @@ $('tool').onchange = () => {
 
 $('ask').onsubmit = async (ev) => {
   ev.preventDefault();
+  if ($('send').disabled || !target) return;
   const t = TOOLS[$('tool').value];
   $('send').disabled = true;
   $('ip').disabled = true;
@@ -358,17 +360,29 @@ $('ip').onclick = async () => {
 };
 
 $('tool').onchange();
-const wanted = new URLSearchParams(location.hash.slice(1)).get('call');
+const invitation = () => new URLSearchParams(location.hash.slice(1)).get('call');
+const wanted = invitation();
+// Following an in-page link must not tear down a running agent or lose the invitation on refresh.
+addEventListener('hashchange', () => {
+  const next = invitation();
+  if ((!location.hash || next !== null) && next !== wanted) location.reload();
+});
+if (wanted) $('privacy-link').onclick = (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  $('does-not-hide').focus();
+};
 try {
   await loadWasm('nym_client_wasm_bg.wasm');
   box('status', 'idle', 'Ready. Nothing has been sent yet.');
   $('start').disabled = false;
-} catch (e) { box('status', 'fail', `The Nym client did not load: ${short(e)}`); }
-if (wanted && ADDRESS.test(wanted)) {
+} catch (e) {
+  box('status', 'fail', `The Nym client did not load: ${short(e)}. Reload to retry, or try the practice buttons or the recorded run.`);
+}
+if (!$('start').disabled && wanted && ADDRESS.test(wanted)) {
   $('agent-side').hidden = $('practice-side').hidden = true;
   $('ip-hint').textContent = 'Compare IP addresses needs an agent running in this tab; this link is for calling an agent that runs elsewhere, so it stays off here.';
   $('ip').title = 'Needs an agent running in this tab';
   showCaller(wanted, 'You opened a link to a live agent. Send it a question; the first one takes longer because this browser has to join the mixnet.');
-} else if (wanted) box('status', 'fail', 'The agent address in this link is not valid.');
-addEventListener('hashchange', () => location.reload());
+} else if (!$('start').disabled && wanted !== null) box('status', 'fail', 'The agent address in this link is not valid. Ask the owner for a new link.');
 window.burrow = { state: () => ({ target, callerAddress, seenByAgent }) }; // used by scripts/web-check.mjs

@@ -5,6 +5,7 @@ import { createAnswerer, createCaller } from '../src/wire.mjs';
 import { createBnbAgent } from '../src/mcp.mjs';
 import { createExit, openWorkingExit } from '../src/exit.mjs';
 import { DESK, createDesk } from '../src/desk.mjs';
+import { amount } from './amount.mjs';
 
 const $ = (id) => document.getElementById(id);
 const log = (s) => { $('log').textContent += `${new Date().toISOString().slice(11, 19)} ${s}\n`; };
@@ -141,7 +142,6 @@ async function callTool(name, args) {
 }
 
 // The answers are JSON for programs; this is the same thing for people. Text from the agent is only ever shown as text.
-const amount = (s) => Number(s).toLocaleString('en-US', { maximumFractionDigits: 4 });
 function readable(name, text) {
   try {
     const a = JSON.parse(text);

@@ -72,8 +72,11 @@ const click = (elId) => `document.getElementById('${elId}').click(), true`;
 const LIMIT = 8 * 60_000;
 
 async function local() {
+  const small = await open(demo, 320, 568);
+  const firstButton = await small.until(`document.readyState === 'complete' && document.getElementById('ask-quote')?.getBoundingClientRect().bottom`, 20_000);
+  await small.close();
   const p = await open(demo, 390, 844);
-  const r = {};
+  const r = { smallScreen: firstButton > 0 && firstButton <= 568, firstButton };
   r.ready = Boolean(await p.until(`document.getElementById('start').disabled === false`, 120_000));
   await p.shot('phone-first');
   const press = async (id) => { await p.js(click(id)); await sleep(300); return p.js(`({ state: document.getElementById('practice-status').dataset.state, text: document.getElementById('practice-status').textContent })`); };
@@ -167,4 +170,4 @@ server?.close();
 // A temporary directory left behind is not a failed check.
 try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { console.error(`left ${tmp} behind: ${e.code}`); }
 const l = results.local;
-process.exit(l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && l.blockedOffer && l.blockedReplay === 'ok' && !l.overflow && l.practiceQuote?.text.includes('My own words.') && l.practiceRefused?.state === 'refused' ? 0 : 1);
+process.exit(l.smallScreen && l.ready && l.bypass?.state === 'ok' && l.replay?.state === 'ok' && l.blockedOffer && l.blockedReplay === 'ok' && !l.overflow && l.practiceQuote?.text.includes('My own words.') && l.practiceRefused?.state === 'refused' ? 0 : 1);

@@ -124,9 +124,12 @@ test('a gateway that lets the queue grow is dropped, one that takes the data is 
   assert.equal(await takesTraffic(undefined, { ms: 1 }), true);
 });
 
-test('a damaged key file is named, with a way out', async () => {
+test('a damaged key file is named, with a way out', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'burrow-damaged-'));
-  for (const [i, content] of ['not a key file', '', serialize({ some: 'thing' })].entries()) {
+  t.after(() => rmSync(dir, { recursive: true }));
+  const incomplete = { clientId: 'x', address: 'a.b@gw', dbs: [] };
+  const samples = ['not a key file', '', serialize({ some: 'thing' }), serialize(incomplete), serialize({ ...incomplete, dbs: [null] })];
+  for (const [i, content] of samples.entries()) {
     const file = join(dir, `agent-${i}.state`);
     writeFileSync(file, content);
     await assert.rejects(loadState(file, { log: () => {} }), (e) => e.message.includes(file) && /damaged/.test(e.message) && /move it away/.test(e.message));
@@ -140,7 +143,9 @@ test('serve stops at once on a damaged key file, before it reaches the network',
   const file = join(dir, 'agent.state');
   writeFileSync(file, 'not a key file');
   const bin = new URL('../bin/burrow.mjs', import.meta.url).pathname;
-  const env = { ...process.env };
+  // Stop even a regressed CLI at its first attempted fetch. This test must stay offline.
+  const stop = "globalThis.fetch = () => { console.error('unexpected gateway request'); process.exit(2); }";
+  const env = { ...process.env, NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(stop)}` };
   dropProxyVariables(env);
   const e = await promisify(execFile)(process.execPath, [bin, 'serve', '--state', file], { env, timeout: 15_000 }).then(() => assert.fail('serve ran'), (x) => x);
   assert.equal(e.code, 2, e.stderr);

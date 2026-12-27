@@ -51,9 +51,14 @@ function readState(file) {
   const bytes = readFileSync(file);
   try {
     const state = deserialize(bytes);
-    if (typeof state?.clientId === 'string' && typeof state.address === 'string' && Array.isArray(state.dbs)) return state;
+    const validStore = (s) => typeof s?.store === 'string' && Array.isArray(s.keys)
+      && Array.isArray(s.values) && s.keys.length === s.values.length;
+    const validDatabase = (db) => typeof db?.name === 'string' && Number.isInteger(db.version)
+      && db.version > 0 && Array.isArray(db.stores) && db.stores.every(validStore);
+    if (typeof state?.clientId === 'string' && state.clientId && typeof state.address === 'string' && state.address
+      && Array.isArray(state.dbs) && state.dbs.length && state.dbs.every(validDatabase)) return state;
   } catch { /* reported below */ }
-  throw new Error(`the key file ${file} is damaged or is not a Burrow key file. Restore it from a backup, or move it away to start with a new address, then publish the new card`);
+  throw new Error(`The key file ${file} is damaged or in the wrong format. Restore a backup, or move it away to start with a new address and publish a new card.`);
 }
 
 // Read once before anything else starts: restarting cannot repair a bad key file.

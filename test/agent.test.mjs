@@ -170,3 +170,30 @@ test('an argument without "=" is refused before anything is joined', async () =>
   assert.equal(code, 1);
   assert.match(stderr, /"bsc" is not name=value/);
 });
+
+test('a mistyped checksummed wallet address is refused before anything is asked', async () => {
+  const seen = [];
+  const h = createBnbAgent({ fetch: async () => { seen.push(1); return new Response('{}', { status: 500 }); } });
+  // A valid EIP-55 example with one capital lowered.
+  const r = await tool(h, 'wallet_status', { chain: 'bsc', address: '0x5aaeb6053F3E94C9b9A09f33669435E7Ef1BeAed' });
+  assert.equal(r.result.isError, true);
+  assert.match(r.result.content[0].text, /fails its checksum/);
+  assert.equal(seen.length, 0);
+});
+
+test('a right checksum, all lower case and all capitals are asked about', async () => {
+  const { walletStatus } = await import('../src/bnb.mjs');
+  const good = '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed';
+  for (const address of [good, good.toLowerCase(), '0x' + good.slice(2).toUpperCase(), '0x000000000000000000000000000000000000dEaD']) {
+    await assert.rejects(walletStatus({ request: async () => { throw new Error('asked the node'); } }, 'bsc', address), /asked the node/);
+  }
+});
+
+test('a small balance is not shown as none', async () => {
+  const { amount } = await import('../web/amount.mjs');
+  assert.equal(amount('0'), '0');
+  assert.equal(amount('0.00004'), 'less than 0.0001');
+  assert.equal(amount('0.000000000000000001'), 'less than 0.0001');
+  assert.equal(amount('0.0001'), '0.0001');
+  assert.equal(amount('1234.56789'), '1,234.5679');
+});

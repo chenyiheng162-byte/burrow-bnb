@@ -23,6 +23,11 @@ export async function walletStatus(rpc, chainName, address) {
   const chain = CHAINS[chainName];
   if (!chain) throw new Error(`unknown chain ${chainName}`);
   const who = getAddress(address);
+  // getAddress normalizes the case. Check a supplied mixed-case checksum before querying the node.
+  const digits = address.slice(2);
+  if (digits !== digits.toLowerCase() && digits !== digits.toUpperCase() && address !== who) {
+    throw new Error('This address fails its checksum. Copy it again and keep the original capitalization.');
+  }
   const mc = (functionName, args = []) => ({ target: MULTICALL3, allowFailure: false, callData: encodeFunctionData({ abi, functionName, args }) });
   const calls = [mc('getChainId'), mc('getBlockNumber'), mc('getEthBalance', [who]),
     ...chain.tokens.map(([, token]) => ({ target: token, allowFailure: false, callData: encodeFunctionData({ abi, functionName: 'balanceOf', args: [who] }) }))];

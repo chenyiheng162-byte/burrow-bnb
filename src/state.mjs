@@ -45,10 +45,31 @@ export function keyFileWarning(file, mode) {
       : 'It is readable only by you; keep it that way and back it up like a key.');
 }
 
+// A damaged file otherwise fails with "Unable to deserialize cloned data", which names neither
+// the file nor a way out.
+function readState(file) {
+  const bytes = readFileSync(file);
+  try {
+    const state = deserialize(bytes);
+    const validStore = (s) => typeof s?.store === 'string' && Array.isArray(s.keys)
+      && Array.isArray(s.values) && s.keys.length === s.values.length;
+    const validDatabase = (db) => typeof db?.name === 'string' && Number.isInteger(db.version)
+      && db.version > 0 && Array.isArray(db.stores) && db.stores.every(validStore);
+    if (typeof state?.clientId === 'string' && state.clientId && typeof state.address === 'string' && state.address
+      && Array.isArray(state.dbs) && state.dbs.length && state.dbs.every(validDatabase)) return state;
+  } catch { /* reported below */ }
+  throw new Error(`The key file ${file} is damaged or in the wrong format. Restore a backup, or move it away to start with a new address and publish a new card.`);
+}
+
+// Read once before anything else starts: restarting cannot repair a bad key file.
+export function checkState(file) {
+  if (existsSync(file)) readState(file);
+}
+
 export async function loadState(file, { log = (s) => console.error(s) } = {}) {
   if (!existsSync(file)) return null;
   log(keyFileWarning(file, statSync(file).mode));
-  const { clientId, address, dbs } = deserialize(readFileSync(file));
+  const { clientId, address, dbs } = readState(file);
   for (const { name, version, stores } of dbs) {
     const open = indexedDB.open(name, version);
     open.onupgradeneeded = () => {

@@ -75,6 +75,7 @@ test('practice is wallet-free and the results distinguish caller metadata from t
   const practice = page.split('id="practice-side"')[1].split('</section>')[0];
   const result = page.split('id="result"')[1].split('</section>')[0];
   assert.ok(/no wallet/i.test(practice));
+  assert.match(practice.split('<form')[0], /no wallet/i, 'say that the first step needs no wallet before the fields');
   assert.ok(/caller.s IP/i.test(result) && /exit IP/i.test(result));
   assert.ok(!result.includes('there is none'));
   assert.ok(!read('README.md').includes('25 seconds of waiting for anything'));

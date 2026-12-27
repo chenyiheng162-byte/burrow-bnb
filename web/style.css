@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
 main{max-width:50rem;margin:auto;padding:1.5rem 1rem 4rem}
-h1{font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15;margin:.2rem 0 .6rem;max-width:22ch}
+h1{text-wrap:balance;font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.15;margin:.2rem 0 .6rem;max-width:22ch}
 h2{font-size:1.3rem;margin:0 0 .7rem}
 h3{font-size:1rem;margin:.6rem 0 .3rem}
 section{margin-top:1.8rem}
@@ -40,4 +40,11 @@ th{color:var(--dim);font-weight:400;border:0}
 [hidden]{display:none!important}
 @media(max-width:40rem){.cols,#desk{grid-template-columns:1fr;gap:.8rem}main{padding-top:1rem}section{margin-top:1.4rem}.buttons button{flex:1 1 100%}
  thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:.5rem 0}td{display:block;border:0;padding:0}
+}
+@media(max-width:40rem) and (max-height:45rem){
+ header .note,header .links{font-size:.875rem;line-height:1.4}
+ header .lead{font-size:1rem;line-height:1.4;margin-bottom:.4rem}
+ header .links{margin-top:.5rem}
+ #practice-side{margin-top:1rem}
+ #desk{gap:.5rem;margin-bottom:.6rem}
 }

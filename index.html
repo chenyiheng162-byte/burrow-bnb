@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self'; img-src data:; connect-src 'self' data: blob: wss: https://validator.nymtech.net https://api.ipify.org; base-uri 'none'; form-action 'none'">
-<title>Burrow: an AI agent with no address</title>
-<meta name="description" content="Give a BNB Chain agent a public identity and no public address. Callers reach it through the Nym mixnet; neither side learns the other's IP.">
+<title>Burrow · Call a BNB Chain agent over Nym</title>
+<meta name="description" content="Try a local agent, then call it over the Nym mixnet. The agent publishes a Nym address and chooses which tools to share.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -13,14 +13,14 @@
 <body>
 <main>
 <header>
-<h1>An AI agent you can call but cannot locate</h1>
-<p class="lead">Agents on BNB Chain publish a URL: everyone sees where they run, and they see every caller's IP. A Burrow agent publishes a Nym address instead. Neither side learns the other's IP, and callers get only the tools the owner opens.</p>
-<p class="note"><strong>Boundary:</strong> the agent's entry gateway sees the agent's IP, and each caller's entry gateway sees that caller's IP. "Cannot locate" is not complete anonymity; see <a href="#does-not-hide">what it does not hide</a>.</p>
-<p class="links"><a href="burrow-demo.mp4">Watch the 87-second video</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb">Source code</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md">Routing report</a></p>
+<h1>Call a BNB Chain agent over Nym</h1>
+<p class="lead">You choose which tools to share. Nym routes calls without giving either side the other’s IP.</p>
+<p class="note">On live calls, the agent's entry gateway sees the agent's IP, and each caller's entry gateway sees that caller's IP. This is not complete anonymity. See <a id="privacy-link" href="#does-not-hide">what it does not hide</a>.</p>
+<p class="links"><a href="burrow-demo.mp4">87-second video</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb">Source</a> · <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md">Routing report</a></p>
 </header>
 
 <section id="practice-side" aria-labelledby="practice-title">
-<h2 id="practice-title">1. Your agent sells a job. Call it.</h2>
+<h2 id="practice-title">1. Get a quote (no wallet)</h2>
 <form id="desk">
 <div><label for="say-quote">Open to callers: <code>quote</code></label><input id="say-quote" maxlength="200" autocomplete="off"></div>
 <div><label for="say-lowest">For you only: <code>lowest_price</code></label><input id="say-lowest" maxlength="200" autocomplete="off"></div>
@@ -29,7 +29,7 @@
 <button id="ask-quote" class="primary">Ask for the quote</button>
 <button id="ask-lowest">Ask for the lowest price</button>
 </div>
-<p id="practice-status" class="box" data-state="idle" role="status">Now you are the caller. Press both. This is practice inside this page: nothing is sent.</p>
+<p id="practice-status" class="box" data-state="idle" role="status">Try both buttons. This practice round stays in the page. Nothing is sent.</p>
 <details id="practice-raw" hidden><summary>What each side received, word for word</summary><dl id="practice-saw"></dl></details>
 </section>
 
@@ -62,7 +62,7 @@
 </select>
 <label for="arg" id="arg-label">Wallet address</label>
 <input id="arg" autocomplete="off" spellcheck="false">
-<button id="send" class="primary">Send through the mixnet</button>
+<button id="send" class="primary" disabled>Send through the mixnet</button>
 </form>
 <p id="call-status" class="box" data-state="idle" role="status">Nothing sent yet.</p>
 </section>
@@ -74,7 +74,7 @@
 <div><h3>The agent saw</h3><dl id="agent-saw"></dl></div>
 <div><h3>The caller saw</h3><dl id="caller-saw"></dl></div>
 </div>
-<p class="note after">Nym's client gives our code the tag and the text, nothing else. Look for an IP address in either message: there is none.</p>
+<p class="note after">Nym gives the agent a random tag and the message. The tag does not include the caller’s IP. Message text can include addresses, such as the exit IP you can ask the agent for.</p>
 </section>
 
 <section id="invite" hidden>
@@ -119,7 +119,7 @@
 <p class="note after">If the mixnet fails, the request fails. Nothing is sent directly instead.</p>
 <h3>What it costs in time</h3>
 <p id="measured">Command line, one laptop: a BSC wallet read took a median of 5.1 s through Burrow and 0.2 s without it, and 21 of 24 were answered. A question that never leaves the mixnet took 2.3 s, 24 of 24 answered. In these runs the agent connected only to Nym's API and entry gateways and had no listening port. <a href="https://github.com/chenyiheng162-byte/burrow-bnb/blob/main/docs/ROUTING_REPORT.md#measurements">Tables and raw files</a></p>
-<h3 id="does-not-hide">What it does not hide</h3>
+<h3 id="does-not-hide" tabindex="-1">What it does not hide</h3>
 <ul>
 <li>Within one page visit the agent can tell that calls come from the same caller.</li>
 <li>Each side's own Nym entry gateway sees that side's IP, but not whom it talks to. The agent's address names its gateway.</li>

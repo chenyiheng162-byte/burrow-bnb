@@ -31,7 +31,7 @@ try { parsed = parseArgs({
     name: { type: 'string' }, about: { type: 'string', default: '' }, chain: { type: 'string', default: 'bsc-testnet' }, 'agent-id': { type: 'string' },
     child: { type: 'boolean' }, connections: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
-}); } catch (e) { console.error(`${e.message.split('. ')[0]}. burrow --help lists the options.`); process.exit(2); }
+}); } catch (e) { console.error(`${e.message.split(/\.\s/)[0]}. burrow --help lists the options.`); process.exit(2); }
 const { values: opt, positionals: [command, ...rest] } = parsed;
 // Text from the other side must not be able to drive the terminal.
 const plain = (s) => String(s).replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '?');
@@ -40,9 +40,10 @@ const quietWasm = () => { for (const k of ['log', 'info', 'debug', 'warn']) cons
 const fail = (e) => { say(String(e?.message ?? e).split('\n')[0]); process.exit(1); };
 
 if (opt.help || !command) { console.log(USAGE); process.exit(command || opt.help ? 0 : 2); }
-// Without --mcp every built-in tool is open, so a --tools that would do nothing must not pass for a limit.
-if (command === 'serve' && opt.tools !== undefined && opt.mcp === undefined) {
-  console.error('--tools only limits the tools of your own server, given with --mcp. Without --mcp all built-in tools are open, so nothing was started.');
+// Without --mcp every built-in tool is open, so neither a --tools that would do nothing nor an empty --mcp
+// (an unset variable in --mcp "$URL") may get that far.
+if (command === 'serve' && !opt.mcp && (opt.tools !== undefined || opt.mcp !== undefined)) {
+  console.error('--tools only limits the tools of your own server, given with --mcp, and --mcp must not be empty. Without --mcp all built-in tools are open, so nothing was started.');
   process.exit(2);
 }
 if (['demo', 'serve', 'call', 'connect'].includes(command)) await withoutProxy();

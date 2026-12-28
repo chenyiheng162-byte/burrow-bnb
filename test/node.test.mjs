@@ -163,6 +163,11 @@ test('a mistyped option or a --tools that would limit nothing stops the command'
   const limit = await stopped('serve', '--tools', 'who_am_i');
   assert.equal(limit.code, 2, limit.stderr);
   assert.match(limit.stderr, /--mcp.*nothing was started/s);
+  for (const args of [['--mcp', '', '--tools', 'who_am_i'], ['--mcp', '']]) {
+    const empty = await stopped('serve', ...args);
+    assert.equal(empty.code, 2, empty.stderr);
+    assert.match(empty.stderr, /nothing was started/);
+  }
   const typo = await stopped('serve', '--tool', 'quote');
   assert.equal(typo.code, 2, typo.stderr);
   assert.match(typo.stderr, /Unknown option '--tool'/);

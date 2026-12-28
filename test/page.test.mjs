@@ -74,6 +74,13 @@ test('a recording that does not load leaves the replay button usable', () => {
   assert.match(replay, /catch[\s\S]*did not load[\s\S]*replaying = false;\s*\$\('replay'\)\.disabled = false;/);
 });
 
+test('on a caller link a failed recording keeps the retry button and its result on screen', () => {
+  const app = read('web/app.mjs');
+  const replay = app.split('async function replay(')[1].split("$('bypass')")[0];
+  assert.ok(replay.includes("if ($('agent-side').hidden) $('replay-status').after($('replay'));"));
+  assert.ok(app.includes("$($('agent-side').hidden ? 'call-status' : 'status')"));
+});
+
 test('practice is wallet-free and the results distinguish caller metadata from the exit IP', () => {
   const page = read('web/index.html');
   const practice = page.split('id="practice-side"')[1].split('</section>')[0];

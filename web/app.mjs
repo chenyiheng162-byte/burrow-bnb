@@ -298,7 +298,8 @@ $('ask').onsubmit = async (ev) => {
 };
 
 let replaying = false;
-$('replay').onclick = () => { if (!replaying) replay($('slow').hidden ? $('status') : $('slow').previousElementSibling); };
+// A caller link hides the whole agent side, and with it the step 2 status line and the button's home.
+$('replay').onclick = () => { if (!replaying) replay(!$('slow').hidden ? $('slow').previousElementSibling : $($('agent-side').hidden ? 'call-status' : 'status')); };
 async function replay(after) {
   replaying = true;
   $('replay').disabled = true;
@@ -313,6 +314,7 @@ async function replay(after) {
     r = await got.json();
   } catch (e) {
     box('replay-status', 'fail', `The recording did not load (${short(e)}). Press the button to try again.`);
+    if ($('agent-side').hidden) $('replay-status').after($('replay')); // its home is not on screen there
     replaying = false;
     $('replay').disabled = false;
     return;

@@ -23,14 +23,16 @@ const USAGE = `burrow: a public identity and no public address for BNB Chain age
 
   <agent> is nym:<address>, or bsc:<id> / bsc-testnet:<id> to look it up in the ERC-8004 registry.`;
 
-const { values: opt, positionals: [command, ...rest] } = parseArgs({
+let parsed;
+try { parsed = parseArgs({
   allowPositionals: true,
   options: {
     mcp: { type: 'string' }, tools: { type: 'string' }, state: { type: 'string', default: join(homedir(), '.burrow', 'agent.state') },
     name: { type: 'string' }, about: { type: 'string', default: '' }, chain: { type: 'string', default: 'bsc-testnet' }, 'agent-id': { type: 'string' },
     child: { type: 'boolean' }, connections: { type: 'string' }, help: { type: 'boolean', short: 'h' },
   },
-});
+}); } catch (e) { console.error(`${e.message.split('. ')[0]}. burrow --help lists the options.`); process.exit(2); }
+const { values: opt, positionals: [command, ...rest] } = parsed;
 // Text from the other side must not be able to drive the terminal.
 const plain = (s) => String(s).replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, '?');
 const say = (...a) => console.error(new Date().toISOString().slice(11, 19), ...a.map(plain));
@@ -38,6 +40,11 @@ const quietWasm = () => { for (const k of ['log', 'info', 'debug', 'warn']) cons
 const fail = (e) => { say(String(e?.message ?? e).split('\n')[0]); process.exit(1); };
 
 if (opt.help || !command) { console.log(USAGE); process.exit(command || opt.help ? 0 : 2); }
+// Without --mcp every built-in tool is open, so a --tools that would do nothing must not pass for a limit.
+if (command === 'serve' && opt.tools !== undefined && opt.mcp === undefined) {
+  console.error('--tools only limits the tools of your own server, given with --mcp. Without --mcp all built-in tools are open, so nothing was started.');
+  process.exit(2);
+}
 if (['demo', 'serve', 'call', 'connect'].includes(command)) await withoutProxy();
 let bye = () => process.exit(0); // serve makes this say goodbye to the gateway first
 endWithParent(() => bye());

@@ -152,3 +152,19 @@ test('serve stops at once on a damaged key file, before it reaches the network',
   assert.match(e.stderr, /damaged/);
   assert.doesNotMatch(e.stderr, /starting again|gateway/);
 });
+
+test('a mistyped option or a --tools that would limit nothing stops the command', async () => {
+  const bin = new URL('../bin/burrow.mjs', import.meta.url).pathname;
+  // Stop even a regressed CLI at its first attempted fetch. This test must stay offline.
+  const stop = "globalThis.fetch = () => { console.error('unexpected gateway request'); process.exit(3); }";
+  const env = { ...process.env, NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(stop)}` };
+  dropProxyVariables(env);
+  const stopped = (...args) => promisify(execFile)(process.execPath, [bin, ...args], { env, timeout: 15_000 }).then(() => assert.fail('it ran'), (x) => x);
+  const limit = await stopped('serve', '--tools', 'who_am_i');
+  assert.equal(limit.code, 2, limit.stderr);
+  assert.match(limit.stderr, /--mcp.*nothing was started/s);
+  const typo = await stopped('serve', '--tool', 'quote');
+  assert.equal(typo.code, 2, typo.stderr);
+  assert.match(typo.stderr, /Unknown option '--tool'/);
+  assert.doesNotMatch(typo.stderr, /\n\s+at /);
+});

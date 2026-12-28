@@ -271,6 +271,7 @@ $('ask').onsubmit = async (ev) => {
   $('send').disabled = true;
   $('ip').disabled = true;
   $('result').hidden = true;
+  if (!replaying) $('replay-status').hidden = true; // an old "press the button to try again" must not outlive its button
   const settled = watchSlow('call-status', 'This is taking long. You can watch a recorded run while it goes on.');
   try {
     box('call-status', 'busy', caller ? 'Sent. Waiting for the answer.' : 'Joining the mixnet as a caller, then sending.');

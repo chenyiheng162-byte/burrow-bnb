@@ -79,6 +79,8 @@ test('on a caller link a failed recording keeps the retry button and its result 
   const replay = app.split('async function replay(')[1].split("$('bypass')")[0];
   assert.ok(replay.includes("if ($('agent-side').hidden) $('replay-status').after($('replay'));"));
   assert.ok(app.includes("$($('agent-side').hidden ? 'call-status' : 'status')"));
+  const send = app.split("$('ask').onsubmit")[1].split('let replaying')[0];
+  assert.ok(send.includes("if (!replaying) $('replay-status').hidden = true;")); // sending takes the button away again
 });
 
 test('practice is wallet-free and the results distinguish caller metadata from the exit IP', () => {

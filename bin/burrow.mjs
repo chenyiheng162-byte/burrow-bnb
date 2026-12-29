@@ -202,7 +202,7 @@ async function connect() {
     if (!line.trim()) return;
     let msg;
     try { msg = JSON.parse(line); } catch { return; }
-    if (msg.method === undefined) return; // an answer to a server request; servers cannot ask callers here
+    if (msg?.method === undefined) return; // null, or an answer to a server request; servers cannot ask callers here
     busy++;
     const job = turn.then(() => caller.call(msg)).then(
       (m) => { if (msg.id !== undefined && m) process.stdout.write(`${JSON.stringify(m)}\n`); },

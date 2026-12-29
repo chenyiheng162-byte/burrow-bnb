@@ -69,3 +69,17 @@ test('with a sponsor the empty wallet signs at gas price 0 and the sponsor gets 
   assert.equal(sent.length, 1);
   assert.equal(parseTransaction(sent[0]).gasPrice ?? 0n, 0n);
 });
+
+test('a rate-limit reply or a node that lags behind does not lose the receipt or the agent id', async () => {
+  const inner = node();
+  let asked = 0;
+  const rpc = { sent: inner.sent, async request(q) {
+    if (q.method !== 'eth_getTransactionReceipt') return inner.request(q);
+    asked++;
+    if (asked === 1) throw Object.assign(new Error('limit exceeded'), { code: -32005 });
+    return asked === 2 ? inner.request(q) : null; // the next node has not seen the block yet
+  } };
+  const got = await publishCard({ rpc, account, call, wait });
+  assert.equal(got.agentId, '77');
+  assert.equal('logs' in got, false);
+});

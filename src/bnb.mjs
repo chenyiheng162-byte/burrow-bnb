@@ -77,15 +77,16 @@ export function checkTestnetTx(input) {
   return { raw, hash: keccak256(raw), chainId: tx.chainId };
 }
 
-// Polls until the transaction is in a block. A failed round trip is not an answer, so keep asking.
+// Polls until the transaction is in a block. A failed round trip or a node that rate-limits (-32005)
+// is not an answer, so keep asking.
 export async function waitForReceipt(rpc, hash, { timeoutMs = 180_000, pollMs = 3000 } = {}) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
       const r = await rpc.request({ method: 'eth_getTransactionReceipt', params: [hash] });
-      if (r) return { hash, block: Number(r.blockNumber), success: r.status === '0x1', gasUsed: Number(r.gasUsed) };
+      if (r) return { hash, block: Number(r.blockNumber), success: r.status === '0x1', gasUsed: Number(r.gasUsed), logs: r.logs ?? [] };
     } catch (e) {
-      if (e.name !== 'MixRouteError') throw e;
+      if (e.name !== 'MixRouteError' && e.code !== -32005) throw e;
     }
     await new Promise((res) => setTimeout(res, pollMs));
   }

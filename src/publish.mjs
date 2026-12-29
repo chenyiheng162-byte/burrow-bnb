@@ -30,9 +30,9 @@ export async function publishCard({ rpc, sponsor, account, call, log = () => {},
     if (e.name !== 'MixRouteError') throw e; // refused by the node
     log('the reply was lost; the transaction may be out, so looking for its receipt');
   }
-  const receipt = await waitForReceipt(rpc, hash, wait);
+  // The logs come with that answer: asking again could reach a node that does not have the block yet.
+  const { logs, ...receipt } = await waitForReceipt(rpc, hash, wait);
   if (!receipt.success) throw new Error(`the transaction failed: ${hash}`);
-  const { logs } = await ask('eth_getTransactionReceipt', [hash]);
   for (const l of logs) {
     if (l.address.toLowerCase() !== call.to.toLowerCase()) continue;
     try { const e = decodeEventLog({ abi: registryAbi, ...l }); if (e.eventName === 'Registered') return { ...receipt, agentId: String(e.args.agentId) }; } catch { /* another event */ }

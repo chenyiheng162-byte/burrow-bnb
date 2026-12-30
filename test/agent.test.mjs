@@ -197,3 +197,14 @@ test('a small balance is not shown as none', async () => {
   assert.equal(amount('0.0001'), '0.0001');
   assert.equal(amount('1234.56789'), '1,234.5679');
 });
+
+test('exit_ip reports an error instead of passing a reply without an address off as one', async () => {
+  for (const [body, status] of [['{}', 200], ['{"ip":""}', 200], ['{"ip":"1.2.3.4"}', 429], ['null', 200]]) {
+    const h = createBnbAgent({ fetch: async () => new Response(body, { status }) });
+    const m = await tool(h, 'exit_ip', {});
+    assert.equal(m.result.isError, true, `${status} ${body}`);
+    assert.match(m.result.content[0].text, /gave no IP address/);
+  }
+  const good = createBnbAgent({ fetch: async () => new Response('{"ip":"1.2.3.4"}') });
+  assert.deepEqual((await tool(good, 'exit_ip', {})).result.structuredContent, { ip: '1.2.3.4' });
+});

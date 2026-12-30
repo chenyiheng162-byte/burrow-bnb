@@ -44,7 +44,10 @@ export function createBnbAgent({ fetch, onAttempt }) {
       for (let i = 1; ; i++) {
         try {
           const r = await fetch('https://api.ipify.org?format=json');
-          return { ip: String((await r.json()).ip) };
+          const ip = r.ok ? (await r.json())?.ip : undefined;
+          // A missing address must not pass as one: "undefined" differs from every IP and would read as a Nym exit.
+          if (typeof ip !== 'string' || !ip) throw new Error(`api.ipify.org gave no IP address (HTTP ${r.status})`);
+          return { ip };
         } catch (e) { if (i === 3) throw e; }
       }
     },

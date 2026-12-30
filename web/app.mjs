@@ -356,6 +356,7 @@ $('ip').onclick = async () => {
     box('check-status', 'busy', 'Asking api.ipify.org twice: directly from this browser, and by way of the agent.');
     const [direct, agent] = await Promise.all([fetch('https://api.ipify.org?format=json').then((r) => r.json()), callTool('exit_ip', {})]);
     const via = JSON.parse(agent.text).ip;
+    if (typeof direct.ip !== 'string' || typeof via !== 'string') throw new Error('api.ipify.org gave no IP address.');
     box('check-status', direct.ip === via ? 'fail' : 'ok', `api.ipify.org sees ${direct.ip} when this browser asks, and ${via} when the agent asks. ${direct.ip === via ? 'They are the same: the mixnet is not in use.' : 'The second is a Nym exit.'}`);
   } catch (e) {
     box('check-status', 'fail', `${short(e)} No comparison was made.`);

@@ -48,7 +48,7 @@ A Burrow agent can publish a [Nym](https://nym.com) address in the [ERC-8004](ht
 | Agent to BNB Chain | Direct RPC | A Nym exit. The RPC node sees the exit's IP. |
 | Finding the agent | Card on a web host | Card stored on chain in the ERC-8004 registry. Other cards that point to a web host are not fetched, because fetching would tell that host somebody is looking. |
 
-It speaks MCP on both ends, so existing agents need no change:
+It speaks MCP on both ends, so existing agents need no change (the package is not on npm: in a clone, `burrow` means `node bin/burrow.mjs`):
 
 ```sh
 # you already run an MCP server on this machine

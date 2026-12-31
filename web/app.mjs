@@ -268,6 +268,7 @@ $('ask').onsubmit = async (ev) => {
   ev.preventDefault();
   if ($('send').disabled || !target) return;
   const t = TOOLS[$('tool').value];
+  const asked = [$('tool').value, $('arg').value];
   $('send').disabled = true;
   $('ip').disabled = true;
   $('result').hidden = true;
@@ -281,8 +282,10 @@ $('ask').onsubmit = async (ev) => {
       : t.name === 'quote' ? [' Next, already selected: its lowest price, which the owner did not open.', 'lowest']
         : t.name !== 'who_am_i' ? ['']
           : [/still opening/.test(text) ? ' Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer.' : ' Next, already selected: a BNB Chain wallet.', 'wallet'];
-    box('call-status', refused ? 'refused' : 'ok', `${refused ? 'Refused by the agent' : 'Answer'} after ${secs(ms)}: ${readable(t.name, text)}${/[.!?]$/.test(readable(t.name, text)) ? '' : '.'}${next}`);
-    if (then) { $('tool').value = then; $('tool').onchange(); } // the next question is one press away
+    // The next question is only suggested into boxes the visitor has not touched while waiting.
+    const untouched = $('tool').value === asked[0] && $('arg').value === asked[1];
+    box('call-status', refused ? 'refused' : 'ok', `${refused ? 'Refused by the agent' : 'Answer'} after ${secs(ms)}: ${readable(t.name, text)}${/[.!?]$/.test(readable(t.name, text)) ? '' : '.'}${untouched ? next : next.replace(/ Next, already selected.*/, '')}`);
+    if (then && untouched) { $('tool').value = then; $('tool').onchange(); } // the next question is one press away
     settled();
     const seen = seenByAgent[before];
     showLearned({

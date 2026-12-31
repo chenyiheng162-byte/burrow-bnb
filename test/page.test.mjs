@@ -94,3 +94,10 @@ test('practice is wallet-free and the results distinguish caller metadata from t
   assert.ok(!read('README.md').includes('25 seconds of waiting for anything'));
   assert.ok(!read('README.md').includes('cannot locate'));
 });
+
+test('an answer does not overwrite a question the visitor picked while waiting', () => {
+  const send = read('web/app.mjs').split("$('ask').onsubmit")[1].split('let replaying')[0];
+  assert.ok(send.includes("const untouched = $('tool').value === asked[0] && $('arg').value === asked[1];"));
+  assert.ok(send.includes('if (then && untouched)'));
+  assert.ok(send.includes('untouched ? next :'));
+});

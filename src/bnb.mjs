@@ -43,7 +43,7 @@ export async function walletStatus(rpc, chainName, address) {
   };
 }
 
-// Relays a transaction that was signed elsewhere. Mixlatch never holds a key.
+// Relays a transaction that was signed elsewhere; the relay itself needs no key.
 export async function broadcast(rpc, rawTx) {
   if (!/^0x([0-9a-fA-F]{2}){60,}$/.test(rawTx)) throw new Error('not a signed raw transaction');
   const expected = keccak256(rawTx);

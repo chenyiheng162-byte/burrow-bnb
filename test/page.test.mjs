@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { followUp } from '../web/next.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -95,9 +96,19 @@ test('practice is wallet-free and the results distinguish caller metadata from t
   assert.ok(!read('README.md').includes('cannot locate'));
 });
 
-test('an answer does not overwrite a question the visitor picked while waiting', () => {
-  const send = read('web/app.mjs').split("$('ask').onsubmit")[1].split('let replaying')[0];
-  assert.ok(send.includes("const untouched = $('tool').value === asked[0] && $('arg').value === asked[1];"));
-  assert.ok(send.includes('if (then && untouched)'));
-  assert.ok(send.includes('untouched ? next :'));
+test('after an answer the next question is put into the boxes only if the visitor left them alone', () => {
+  const asked = ['quote', ''];
+  const after = (over) => followUp({ name: 'quote', refused: false, text: 'a price', asked, now: asked, ...over });
+  assert.deepEqual(after(), { note: ' Next, already selected: its lowest price, which the owner did not open.', then: 'lowest' });
+  assert.deepEqual(after({ now: ['wallet', '0x1'] }), { note: '', then: undefined });
+  assert.deepEqual(after({ now: ['quote', 'typed'] }), { note: '', then: undefined });
+
+  const gate = ' The question went through the mixnet and stopped at the gate.';
+  assert.deepEqual(after({ name: 'lowest_price', refused: true }), { note: `${gate} Next, already selected: what it knows about you.`, then: 'me' });
+  assert.deepEqual(after({ name: 'lowest_price', refused: true, now: ['tx', ''] }), { note: gate, then: undefined });
+
+  assert.equal(after({ name: 'who_am_i' }).then, 'wallet');
+  assert.equal(after({ name: 'who_am_i' }).note, ' Next, already selected: a BNB Chain wallet.');
+  assert.match(after({ name: 'who_am_i', text: 'still opening' }).note, /takes longer\.$/);
+  assert.deepEqual(after({ name: 'wallet_status' }), { note: '', then: undefined });
 });

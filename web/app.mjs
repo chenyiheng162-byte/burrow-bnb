@@ -6,6 +6,7 @@ import { createBnbAgent } from '../src/mcp.mjs';
 import { createExit, openWorkingExit } from '../src/exit.mjs';
 import { DESK, createDesk } from '../src/desk.mjs';
 import { amount } from './amount.mjs';
+import { followUp } from './next.mjs';
 
 const $ = (id) => document.getElementById(id);
 const log = (s) => { $('log').textContent += `${new Date().toISOString().slice(11, 19)} ${s}\n`; };
@@ -278,14 +279,9 @@ $('ask').onsubmit = async (ev) => {
     box('call-status', 'busy', caller ? 'Sent. Waiting for the answer.' : 'Joining the mixnet as a caller, then sending.');
     const before = seenByAgent.length;
     const { text, refused, ms } = await callTool(t.name, t.args($('arg').value.trim()));
-    const [next, then] = refused ? [' The question went through the mixnet and stopped at the gate. Next, already selected: what it knows about you.', 'me']
-      : t.name === 'quote' ? [' Next, already selected: its lowest price, which the owner did not open.', 'lowest']
-        : t.name !== 'who_am_i' ? ['']
-          : [/still opening/.test(text) ? ' Next, already selected: a BNB Chain wallet. The way out to BNB Chain is still opening, so that one takes longer.' : ' Next, already selected: a BNB Chain wallet.', 'wallet'];
-    // The next question is only suggested into boxes the visitor has not touched while waiting.
-    const untouched = $('tool').value === asked[0] && $('arg').value === asked[1];
-    box('call-status', refused ? 'refused' : 'ok', `${refused ? 'Refused by the agent' : 'Answer'} after ${secs(ms)}: ${readable(t.name, text)}${/[.!?]$/.test(readable(t.name, text)) ? '' : '.'}${untouched ? next : next.replace(/ Next, already selected.*/, '')}`);
-    if (then && untouched) { $('tool').value = then; $('tool').onchange(); } // the next question is one press away
+    const { note, then } = followUp({ name: t.name, refused, text, asked, now: [$('tool').value, $('arg').value] });
+    box('call-status', refused ? 'refused' : 'ok', `${refused ? 'Refused by the agent' : 'Answer'} after ${secs(ms)}: ${readable(t.name, text)}${/[.!?]$/.test(readable(t.name, text)) ? '' : '.'}${note}`);
+    if (then) { $('tool').value = then; $('tool').onchange(); } // the next question is one press away
     settled();
     const seen = seenByAgent[before];
     showLearned({

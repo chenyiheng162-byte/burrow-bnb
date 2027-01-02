@@ -40,12 +40,13 @@ export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_00
       const url = endpoints[next % endpoints.length];
       const started = Date.now();
       let body;
+      const left = end - started;
       try {
         const res = await withTimeout(fetch(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
-        }), Math.min(timeoutMs, end - Date.now()));
+        }), Math.min(timeoutMs, left));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         body = await res.json();
         if (!body || (body.result === undefined && !body.error)) throw new Error('not a JSON-RPC reply');
@@ -54,6 +55,8 @@ export function createMixRpc({ endpoints, fetch, attempts = 4, timeoutMs = 60_00
         log.push(entry);
         onAttempt?.({ method, ...entry });
         rotate(url); // to another endpoint, still through the same fetch
+        // A timer can fire a millisecond before Date.now() reaches `end`, which would send one more request.
+        if (entry.error === 'timeout' && left <= timeoutMs) break;
         continue;
       }
       // -32005 "limit exceeded" is this node declining to serve (the official BSC

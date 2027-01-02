@@ -133,6 +133,14 @@ test('waiting for a new exit does not use up the attempts of a question, and the
   await assert.rejects(slow.request({ method: 'eth_chainId' }), /1 mixnet attempts failed/);
 });
 
+test('a question out of time is not sent again when the timer fires before the clock gets there', async (t) => {
+  t.mock.method(Date, 'now', () => 1000);
+  let sent = 0;
+  const rpc = createMixRpc({ endpoints: ['https://a.example'], fetch: () => { sent++; return new Promise(() => {}); }, attempts: 6, timeoutMs: 1000, totalMs: 10 });
+  await assert.rejects(rpc.request({ method: 'eth_chainId' }), /1 mixnet attempts failed/);
+  assert.equal(sent, 1);
+});
+
 test('an exit that died while nobody asked is replaced before the next question', async () => {
   let opened = 0;
   const f = createExit({ limit: 1, timeoutMs: 20, keepMs: 15, open: async (n) => { opened++; return n === 0 ? () => new Promise(() => {}) : async () => Response.json({ result: '0x38' }); } });

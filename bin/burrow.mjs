@@ -195,7 +195,7 @@ async function connect() {
   let busy = 0;
   let ended = false;
   lines.on('line', (l) => take(l));
-  lines.on('close', () => { ended = true; if (!busy) process.exit(0); });
+  lines.on('close', () => { ended = true; if (!busy && !early.length) process.exit(0); }); // piped input can end before we have joined
   const caller = await openCaller();
   let turn = Promise.resolve(); // initialize and notifications keep their order, tool calls run side by side
   take = (line) => {
@@ -210,8 +210,9 @@ async function connect() {
     ).finally(() => { if (!--busy && ended) process.exit(0); });
     if (msg.method === 'initialize' || msg.id === undefined) turn = job;
   };
-  for (const l of early) take(l);
+  for (const l of early.splice(0)) take(l);
   say('connected');
+  if (ended && !busy) process.exit(0);
 }
 
 async function card() {

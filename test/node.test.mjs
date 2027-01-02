@@ -174,9 +174,9 @@ test('a mistyped option or a --tools that would limit nothing stops the command'
   assert.doesNotMatch(typo.stderr, /\n\s+at /);
 });
 
-test('connect skips a line that is JSON but not a request, and keeps going', async () => {
+// Runs `connect` with src/node.mjs swapped for one that answers each request itself, so nothing touches the network.
+function connectOffline(drive) {
   const bin = new URL('../bin/burrow.mjs', import.meta.url).pathname;
-  // src/node.mjs is swapped for one that answers each request itself, so nothing touches the network.
   const wire = new URL('../src/wire.mjs', import.meta.url).href;
   const fake = `import { pack } from '${wire}';
     export const guardProcess = async () => {};
@@ -192,11 +192,29 @@ test('connect skips a line that is JSON but not a request, and keeps going', asy
   const env = { ...process.env, NODE_OPTIONS: `--import=${data(`import { register } from 'node:module'; register(${JSON.stringify(data(hooks))});`)}` };
   dropProxyVariables(env);
   const address = '76r43QPKGKFyATw9TxoXm63EsVCVUG6JsAMA2zfyNxft.GLBFhBE4YiwPKiQU1GQa2iq5wha3cp2Jn8tyaDbb66Cm@8vkjdDbRADnYWswoxSKcf2asf7ZJKzUfhFJJDex9xLJr';
-  const out = await new Promise((r) => {
+  return new Promise((r) => {
     const child = execFile(process.execPath, [bin, 'connect', `nym:${address}`], { env, timeout: 20_000 }, (e, stdout, stderr) => r({ code: e?.code ?? 0, stdout, stderr }));
-    child.stdout.once('data', () => child.stdin.end()); // closing earlier would end connect before it has joined
+    drive(child);
+  });
+}
+
+test('connect skips a line that is JSON but not a request, and keeps going', async () => {
+  const out = await connectOffline((child) => {
+    child.stdout.once('data', () => child.stdin.end());
     child.stdin.write('null\n{"jsonrpc":"2.0","id":7,"method":"ping"}\n');
   });
   assert.equal(out.code, 0, out.stderr);
   assert.deepEqual(JSON.parse(out.stdout), { jsonrpc: '2.0', id: 7, result: {} });
+});
+
+test('connect still answers requests whose input ended while it was joining', async () => {
+  const out = await connectOffline((child) => child.stdin.end('{"jsonrpc":"2.0","id":8,"method":"ping"}\n'));
+  assert.equal(out.code, 0, out.stderr);
+  assert.deepEqual(JSON.parse(out.stdout || 'null'), { jsonrpc: '2.0', id: 8, result: {} });
+});
+
+test('connect ends when its input ends with nothing to answer', async () => {
+  const out = await connectOffline((child) => child.stdin.end());
+  assert.equal(out.code, 0, out.stderr);
+  assert.equal(out.stdout, '');
 });
